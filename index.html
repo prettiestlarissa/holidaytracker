@@ -1029,7 +1029,7 @@
     let recFacingMode = 'environment'; // 'environment' (belakang) | 'user' (depan)
     let recAspectMode = 'landscape';   // 'landscape' (16:9) | 'portrait' (9:16)
     let recIsFullscreen = false;
-
+    let recPlaceholderNode = null;
     function esc(str) {
       return String(str ?? '')
         .replace(/&/g, '&amp;')
@@ -2240,35 +2240,67 @@
     function toggleRecorderFullscreen() {
       const wrap = document.getElementById('recViewfinderWrap');
       if (!wrap) return;
-      // Gunakan CSS fullscreen in-app agar banner panduan "Exit Fullscreen" bawaan browser tidak muncul
       recIsFullscreen = !recIsFullscreen;
       if (recIsFullscreen) {
-        wrap.classList.add('fixed', 'inset-0', 'z-50', 'w-screen', 'h-screen', 'max-w-none', 'rounded-none', 'aspect-auto');
-        wrap.classList.remove('aspect-video', 'aspect-[9/16]', 'max-w-[340px]');
+        // Simpan posisi asli lalu pindahkan ke document.body agar terbebas dari stacking/transform parent
+        recPlaceholderNode = document.createComment('rec-viewfinder-anchor');
+        wrap.parentNode.insertBefore(recPlaceholderNode, wrap);
+        document.body.appendChild(wrap);
+        wrap.style.cssText = 'position:fixed; inset:0; width:100vw; height:100dvh; z-index:9999; margin:0; max-width:none; border-radius:0; background:#000;';
+        wrap.classList.remove('aspect-video', 'aspect-[9/16]', 'max-w-[340px]', 'rounded-2xl', 'ring-1');
+        document.body.style.overflow = 'hidden';
       } else {
-        wrap.classList.remove('fixed', 'inset-0', 'z-50', 'w-screen', 'h-screen', 'max-w-none', 'rounded-none', 'aspect-auto');
-        if (recAspectMode === 'portrait') {
-          wrap.classList.add('aspect-[9/16]', 'max-w-[340px]');
-        } else {
-          wrap.classList.add('aspect-video', 'w-full');
+        wrap.style.cssText = '';
+        wrap.classList.add('rounded-2xl', 'ring-1');
+        if (recPlaceholderNode && recPlaceholderNode.parentNode) {
+          recPlaceholderNode.parentNode.insertBefore(wrap, recPlaceholderNode);
+          recPlaceholderNode.remove();
+          recPlaceholderNode = null;
         }
+        document.body.style.overflow = '';
+        applyRecAspectClass();
+      }
+      updateLiveOverlayText();
+    }
+
+    function applyRecAspectClass() {
+      const wrap = document.getElementById('recViewfinderWrap');
+      if (!wrap || recIsFullscreen) return;
+      if (recAspectMode === 'portrait') {
+        wrap.classList.remove('aspect-video', 'w-full');
+        wrap.classList.add('aspect-[9/16]', 'max-w-[340px]');
+      } else {
+        wrap.classList.remove('aspect-[9/16]', 'max-w-[340px]');
+        wrap.classList.add('aspect-video', 'w-full');
       }
     }
 
-    function toggleRecAspectRatio() {
-      recAspectMode = recAspectMode === 'landscape' ? 'portrait' : 'landscape';
-      const wrap = document.getElementById('recViewfinderWrap');
+    function autoDetectOrientation() {
+      const isPortrait = window.matchMedia('(orientation: portrait)').matches;
+      recAspectMode = isPortrait ? 'portrait' : 'landscape';
       const lbl = document.getElementById('recRatioLabel');
-      if (lbl) lbl.textContent = recAspectMode === 'landscape' ? '16:9' : '9:16';
-      if (wrap && !recIsFullscreen) {
-        if (recAspectMode === 'portrait') {
-          wrap.classList.remove('aspect-video', 'w-full');
-          wrap.classList.add('aspect-[9/16]', 'max-w-[340px]');
-        } else {
-          wrap.classList.remove('aspect-[9/16]', 'max-w-[340px]');
-          wrap.classList.add('aspect-video', 'w-full');
+      if (lbl) lbl.textContent = isPortrait ? '9:16' : '16:9';
+      applyRecAspectClass();
+      updateLiveOverlayText();
+    }
+
+    window.addEventListener('orientationchange', () => setTimeout(autoDetectOrientation, 200));
+    window.addEventListener('resize', () => {
+      if (recIsFullscreen) {
+        const wrap = document.getElementById('recViewfinderWrap');
+        if (wrap) {
+          wrap.style.width = '100vw';
+          wrap.style.height = '100dvh';
         }
       }
+      updateLiveOverlayText();
+    });
+
+    function toggleRecAspectRatio() {
+      recAspectMode = recAspectMode === 'landscape' ? 'portrait' : 'landscape';
+      const lbl = document.getElementById('recRatioLabel');
+      if (lbl) lbl.textContent = recAspectMode === 'landscape' ? '16:9' : '9:16';
+      applyRecAspectClass();
       if (recStream && (!mediaRecorder || mediaRecorder.state === 'inactive')) {
         restartCameraStream();
       }
