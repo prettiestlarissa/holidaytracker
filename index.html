@@ -2031,8 +2031,12 @@
 
     function closeVideoModal() {
       const player = document.getElementById('videoModalPlayer');
-      player.pause();
-      player.src = '';
+      if (player) {
+        player.pause();
+        player.src = '';
+      }
+      activeBlobUrls.forEach(u => URL.revokeObjectURL(u));
+      activeBlobUrls = [];
       closeModal('videoModal');
     }
 
@@ -2040,15 +2044,15 @@
       // 1. Breadcrumb Navigation
       const bcBox = document.getElementById('videoBreadcrumb');
       if (bcBox) {
-        let html = `<button type="button" onclick="setVideoFolder('Semua')" class="hover:text-sky-600 dark:hover:text-sky-400 transition ${currentVideoFolder === 'Semua' ? 'font-bold text-slate-900 dark:text-white' : ''}">Root</button>`;
+        let html = `<button type="button" onclick="setVideoFolder('Semua')" class="px-2 py-0.5 rounded-md transition ${currentVideoFolder === 'Semua' ? 'bg-navy text-white font-semibold' : 'hover:bg-slate-100 dark:hover:bg-slate-800'}">Root</button>`;
         if (currentVideoFolder !== 'Semua') {
           const parts = currentVideoFolder.split('/');
           let acc = '';
           parts.forEach((p, idx) => {
             acc = acc ? `${acc}/${p}` : p;
             const isLast = idx === parts.length - 1;
-            html += `<span class="opacity-50">/</span>`;
-            html += `<button type="button" onclick="setVideoFolder('${esc(acc)}')" class="hover:text-sky-600 dark:hover:text-sky-400 transition ${isLast ? 'font-bold text-slate-900 dark:text-white' : ''}">${esc(p)}</button>`;
+            html += `<span class="text-slate-300 dark:text-slate-600">/</span>`;
+            html += `<button type="button" onclick="setVideoFolder('${esc(acc)}')" class="px-2 py-0.5 rounded-md transition ${isLast ? 'bg-navy text-white font-semibold' : 'hover:bg-slate-100 dark:hover:bg-slate-800'}">${esc(p)}</button>`;
           });
         }
         bcBox.innerHTML = html;
@@ -2227,14 +2231,21 @@
           const inp = document.getElementById('recLocationInput');
           let label = `${lat}, ${lon}`;
           try {
-            const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&zoom=16&addressdetails=1&accept-language=id`);
+            const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&zoom=18&addressdetails=1&accept-language=id`);
             if (res.ok) {
               const data = await res.json();
               const addr = data.address || {};
-              const area = addr.village || addr.neighbourhood || addr.suburb || addr.city_district || addr.town;
-              const city = addr.city || addr.regency || addr.county || addr.state;
-              if (area && city && area !== city) label = `${area}, ${city}`;
-              else if (area || city) label = area || city;
+              const street = [addr.road || addr.pedestrian || addr.residential, addr.house_number].filter(Boolean).join(' ');
+              const area = addr.village || addr.neighbourhood || addr.suburb || addr.hamlet;
+              const district = addr.city_district || addr.municipality || addr.town;
+              const city = addr.city || addr.regency || addr.county;
+              const state = addr.state;
+              const parts = [street, area, district, city, state].filter((v, i, arr) => v && arr.indexOf(v) === i);
+              if (parts.length) {
+                label = parts.join(', ');
+              } else if (data.display_name) {
+                label = data.display_name;
+              }
             }
           } catch {
             // Fallback ke koordinat jika offline
@@ -2419,26 +2430,26 @@
 
     async function switchCameraFacing() {
       const nextFacing = recFacingMode === 'environment' ? 'user' : 'environment';
-      const isRecording = mediaRecorder && mediaRecorder.state === 'recording';
-
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        toast('Browser tidak mendukung akses kamera', 'error');
-        return;
-      }
-
-      const w = recAspectMode === 'landscape' ? 1280 : 720;
-      const h = recAspectMode === 'landscape' ? 720 : 1280;
+      const w = recAspectMode === 'landscape' ? 1920 : 1080;
+      const h = recAspectMode === 'landscape' ? 1080 : 1920;
+      const audioConstraint = {
+        echoCancellation: true,
+        noiseSuppression: true,
+        autoGainControl: true,
+        sampleRate: 48000,
+        channelCount: 2,
+      };
 
       const getCamStream = async (facing) => {
         try {
           return await navigator.mediaDevices.getUserMedia({
-            video: { facingMode: { exact: facing }, width: { ideal: w }, height: { ideal: h } },
-            audio: !isRecording,
+            video: { facingMode: { exact: facing }, width: { ideal: w }, height: { ideal: h }, frameRate: { ideal: 60, min: 30 } },
+            audio: isRecording ? false : audioConstraint,
           });
         } catch {
           return await navigator.mediaDevices.getUserMedia({
-            video: { facingMode: { ideal: facing }, width: { ideal: w }, height: { ideal: h } },
-            audio: !isRecording,
+            video: { facingMode: { ideal: facing }, width: { ideal: w }, height: { ideal: h }, frameRate: { ideal: 60, min: 30 } },
+            audio: isRecording ? false : audioConstraint,
           });
         }
       };
@@ -2581,7 +2592,7 @@
         };
         drawFrame();
 
-        const canvasStream = canvas.captureStream(30);
+        const canvasStream = canvas.captureStream(60);
         const audioTracks = recStream.getAudioTracks();
         if (audioTracks.length) {
           audioTracks.forEach(t => {
@@ -2592,7 +2603,11 @@
 
         const mimeOpts = ['video/webm;codecs=vp8,opus', 'video/webm;codecs=vp9,opus', 'video/webm'];
         const chosenMime = mimeOpts.find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || 'video/webm';
-        mediaRecorder = new MediaRecorder(canvasStream, { mimeType: chosenMime });
+        mediaRecorder = new MediaRecorder(canvasStream, {
+          mimeType: chosenMime,
+          videoBitsPerSecond: 8000000,
+          audioBitsPerSecond: 192000,
+        });
         mediaRecorder.ondataavailable = e => {
           if (e.data && e.data.size > 0) recChunks.push(e.data);
         };
