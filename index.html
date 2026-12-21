@@ -1030,6 +1030,7 @@
     let recAspectMode = 'landscape';   // 'landscape' (16:9) | 'portrait' (9:16)
     let recIsFullscreen = false;
     let recPlaceholderNode = null;
+    let recDeviceRotDeg = 0;           // 0 | 90 | -90 (ikuti kemiringan HP)
     function esc(str) {
       return String(str ?? '')
         .replace(/&/g, '&amp;')
@@ -1138,6 +1139,10 @@
       if (tab === 'links') renderLinks();
       if (tab === 'videos') renderVideos();
       if (tab === 'templates') renderTemplates();
+      if (tab === 'recorder') {
+        initRecorderCamera();
+        if (!getActiveOverlayLocationStr()) fetchAutoLocation(true);
+      }
     }
 
     function toggleSidebarDrawer(force) {
@@ -2178,40 +2183,67 @@
         locEl.textContent = loc ? `📍 ${loc}` : '';
         locEl.classList.toggle('hidden', !loc);
       }
+      // Putar kotak overlay timestamp di live preview agar tetap lurus saat HP miring
+      const ovWrap = document.getElementById('recClockOverlay');
+      if (ovWrap) {
+        const inner = ovWrap.firstElementChild;
+        if (inner) {
+          inner.style.transform = recDeviceRotDeg ? `rotate(${recDeviceRotDeg}deg)` : 'none';
+          inner.style.transformOrigin = 'bottom left';
+          inner.style.transition = 'transform 0.25s ease';
+        }
+      }
     }
 
-    function fetchAutoLocation() {
-      if (!navigator.geolocation) {
-        return toast('Browser tidak mendukung GPS/Geolocation', 'error');
-      }
-      toast('Mendeteksi lokasi...', 'info');
-      navigator.geolocation.getCurrentPosition(
-        async pos => {
-          const { latitude, longitude } = pos.coords;
-          const fallback = `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`;
-          const inp = document.getElementById('recLocationInput');
-          if (inp) inp.value = fallback;
+    // Deteksi kemiringan HP (0 / 90 / -90) meskipun layar terkunci portrait
+    window.addEventListener('deviceorientation', (e) => {
+      if (e.gamma === null || e.beta === null) return;
+      if (Math.abs(e.gamma) > 45 && Math.abs(e.beta) < 45) {
+        const nextDeg = e.gamma > 0 ? -90 : 90;
+        if (nextDeg !== recDeviceRotDeg) {
+          recDeviceRotDeg = nextDeg;
           updateLiveOverlayText();
+        }
+      } else if (Math.abs(e.gamma) < 25) {
+        if (recDeviceRotDeg !== 0) {
+          recDeviceRotDeg = 0;
+          updateLiveOverlayText();
+        }
+      }
+    }, true);
+
+    async function fetchAutoLocation(silent = false) {
+      if (!navigator.geolocation) {
+        if (!silent) toast('Browser tidak mendukung GPS', 'error');
+        return;
+      }
+      if (!silent) toast('Mengambil lokasi GPS...', 'info');
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          const lat = pos.coords.latitude.toFixed(5);
+          const lon = pos.coords.longitude.toFixed(5);
+          const inp = document.getElementById('recLocationInput');
+          let label = `${lat}, ${lon}`;
           try {
-            const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latitude}&lon=${longitude}`);
+            const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&zoom=14`);
             if (res.ok) {
               const data = await res.json();
               const addr = data.address || {};
-              const shortLoc = [addr.suburb || addr.village || addr.neighbourhood, addr.city || addr.town || addr.county, addr.state]
-                .filter(Boolean).slice(0, 2).join(', ');
-              if (shortLoc && inp) {
-                inp.value = shortLoc;
-                updateLiveOverlayText();
-                toast(`Lokasi: ${shortLoc}`);
-                return;
-              }
+              const area = addr.suburb || addr.village || addr.city_district || addr.town || addr.city;
+              const city = addr.city || addr.regency || addr.state;
+              if (area && city && area !== city) label = `${area}, ${city}`;
+              else if (area || city) label = area || city;
             }
           } catch {
-            // Gunakan fallback koordinat jika offline
+            // Fallback ke koordinat jika offline
           }
-          toast('Koordinat GPS ditambahkan');
+          if (inp) inp.value = label;
+          updateLiveOverlayText();
+          if (!silent) toast(`Lokasi GPS: ${label}`);
         },
-        () => toast('Izin lokasi ditolak atau GPS tidak aktif', 'error'),
+        () => {
+          if (!silent) toast('Izin lokasi ditolak atau GPS tidak aktif', 'error');
+        },
         { enableHighAccuracy: true, timeout: 10000 }
       );
     }
@@ -2428,23 +2460,36 @@
 
             const boxW = maxW + padX * 2;
             const boxH = locText ? (fontSize + locFontSize + padY * 2 + 6) : (fontSize + padY * 2);
-            const bx = margin;
-            const by = canvas.height - boxH - margin;
+
+            // Gambar timestamp ikut rotasi HP agar tetap lurus terbaca saat HP miring
+            ctx.save();
+            if (recDeviceRotDeg === -90) {
+              ctx.translate(margin, canvas.height - margin);
+              ctx.rotate(-Math.PI / 2);
+              ctx.translate(0, -boxH);
+            } else if (recDeviceRotDeg === 90) {
+              ctx.translate(margin + boxH, margin);
+              ctx.rotate(Math.PI / 2);
+              ctx.translate(0, -boxH);
+            } else {
+              ctx.translate(margin, canvas.height - boxH - margin);
+            }
 
             ctx.fillStyle = 'rgba(0, 0, 0, 0.50)';
             ctx.beginPath();
-            ctx.roundRect ? ctx.roundRect(bx, by, boxW, boxH, Math.round(fontSize * 0.4)) : ctx.rect(bx, by, boxW, boxH);
+            ctx.roundRect ? ctx.roundRect(0, 0, boxW, boxH, Math.round(fontSize * 0.4)) : ctx.rect(0, 0, boxW, boxH);
             ctx.fill();
 
             ctx.font = `600 ${fontSize}px Inter, sans-serif`;
             ctx.fillStyle = '#FFFFFF';
             ctx.textBaseline = 'top';
-            ctx.fillText(dtText, bx + padX, by + padY);
+            ctx.fillText(dtText, padX, padY);
             if (locText) {
               ctx.font = `500 ${locFontSize}px Inter, sans-serif`;
               ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
-              ctx.fillText(`📍 ${locText}`, bx + padX, by + padY + fontSize + 6);
+              ctx.fillText(`📍 ${locText}`, padX, padY + fontSize + 6);
             }
+            ctx.restore();
           }
 
           recDrawRaf = requestAnimationFrame(drawFrame);
@@ -2470,7 +2515,8 @@
           document.getElementById('btnSaveRec').disabled = false;
           document.getElementById('recOverlayDot').className = 'w-2 h-2 rounded-full bg-slate-400';
           document.getElementById('recOverlayStatus').textContent = 'STANDBY';
-          toast('Rekaman selesai! Siap diputar atau disimpan.');
+          // Auto-save rekaman langsung ke Gudang Video
+          saveRecordingToVault();
         };
         mediaRecorder.start(200);
 
