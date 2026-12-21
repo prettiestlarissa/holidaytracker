@@ -2023,6 +2023,8 @@
       const dlBtn = document.getElementById('videoModalDownloadBtn');
       if (dlBtn) dlBtn.onclick = () => downloadVideo(v.id);
       const player = document.getElementById('videoModalPlayer');
+      player.muted = false;
+      player.volume = 1;
       player.src = url;
       openModal('videoModal');
     }
@@ -2180,7 +2182,7 @@
       const locEl = document.getElementById('recOverlayLocation');
       if (locEl) {
         const loc = getActiveOverlayLocationStr();
-        locEl.textContent = loc ? `📍 ${loc}` : '';
+        locEl.textContent = loc;
         locEl.classList.toggle('hidden', !loc);
       }
       // Putar kotak overlay timestamp di live preview agar tetap lurus saat HP miring
@@ -2360,9 +2362,36 @@
       recFacingMode = recFacingMode === 'environment' ? 'user' : 'environment';
       const lbl = document.getElementById('recFacingLabel');
       if (lbl) lbl.textContent = recFacingMode === 'user' ? 'Depan' : 'Belakang';
+
+      // Jika sedang merekam, langsung ganti track video tanpa menghentikan MediaRecorder
       if (mediaRecorder && mediaRecorder.state === 'recording') {
-        return toast('Stop rekaman dulu untuk ganti kamera', 'info');
+        try {
+          const newStream = await navigator.mediaDevices.getUserMedia({
+            video: {
+              facingMode: { ideal: recFacingMode },
+              width: { ideal: recAspectMode === 'landscape' ? 1280 : 720 },
+              height: { ideal: recAspectMode === 'landscape' ? 720 : 1280 },
+            },
+            audio: false,
+          });
+          const newVideoTrack = newStream.getVideoTracks()[0];
+          const oldVideoTracks = recStream ? recStream.getVideoTracks() : [];
+          const audioTracks = recStream ? recStream.getAudioTracks() : [];
+
+          const prev = document.getElementById('recPreview');
+          recStream = new MediaStream([newVideoTrack, ...audioTracks]);
+          prev.srcObject = recStream;
+          prev.style.transform = 'none';
+          await prev.play().catch(() => {});
+
+          oldVideoTracks.forEach(t => t.stop());
+          toast(`Kamera ${recFacingMode === 'user' ? 'Depan' : 'Belakang'} aktif`);
+        } catch (e) {
+          toast('Gagal switch kamera saat merekam', 'error');
+        }
+        return;
       }
+
       await restartCameraStream();
     }
 
@@ -2390,12 +2419,11 @@
         recStream = await navigator.mediaDevices.getUserMedia({ video: videoConstraints, audio: true });
         const prev = document.getElementById('recPreview');
         prev.srcObject = recStream;
-        // Balik horizontal khusus kamera depan agar hasil tidak mirror
-        prev.style.transform = recFacingMode === 'user' ? 'scaleX(-1)' : 'none';
+        prev.style.transform = 'none';
         prev.classList.remove('hidden');
         document.getElementById('recPlayback').classList.add('hidden');
         document.getElementById('recPlaceholder').classList.add('hidden');
-        toast(`Kamera ${recFacingMode === 'user' ? 'Depan (Non-Mirror)' : 'Belakang'} siap`);
+        toast(`Kamera ${recFacingMode === 'user' ? 'Depan' : 'Belakang'} siap`);
       } catch (e) {
         toast('Izin kamera/mikrofon ditolak atau tidak tersedia', 'error');
       }
@@ -2431,15 +2459,7 @@
             canvas.height = vh;
           }
 
-          if (recFacingMode === 'user') {
-            ctx.save();
-            ctx.translate(canvas.width, 0);
-            ctx.scale(-1, 1);
-            ctx.drawImage(videoEl, 0, 0, canvas.width, canvas.height);
-            ctx.restore();
-          } else {
-            ctx.drawImage(videoEl, 0, 0, canvas.width, canvas.height);
-          }
+          ctx.drawImage(videoEl, 0, 0, canvas.width, canvas.height);
 
           if (document.getElementById('recShowOverlay')?.checked) {
             const dtText = getActiveOverlayDateTimeStr();
@@ -2455,7 +2475,7 @@
             let maxW = ctx.measureText(dtText).width;
             if (locText) {
               ctx.font = `500 ${locFontSize}px Inter, sans-serif`;
-              maxW = Math.max(maxW, ctx.measureText(`📍 ${locText}`).width);
+              maxW = Math.max(maxW, ctx.measureText(locText).width);
             }
 
             const boxW = maxW + padX * 2;
@@ -2487,7 +2507,7 @@
             if (locText) {
               ctx.font = `500 ${locFontSize}px Inter, sans-serif`;
               ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
-              ctx.fillText(`📍 ${locText}`, padX, padY + fontSize + 6);
+              ctx.fillText(locText, padX, padY + fontSize + 6);
             }
             ctx.restore();
           }
@@ -2498,11 +2518,16 @@
 
         const canvasStream = canvas.captureStream(30);
         const audioTracks = recStream.getAudioTracks();
-        if (audioTracks.length && speed === 1) {
-          audioTracks.forEach(t => canvasStream.addTrack(t));
+        if (audioTracks.length) {
+          audioTracks.forEach(t => {
+            t.enabled = true;
+            canvasStream.addTrack(t);
+          });
         }
 
-        mediaRecorder = new MediaRecorder(canvasStream, { mimeType: 'video/webm' });
+        const mimeOpts = ['video/webm;codecs=vp8,opus', 'video/webm;codecs=vp9,opus', 'video/webm'];
+        const chosenMime = mimeOpts.find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || 'video/webm';
+        mediaRecorder = new MediaRecorder(canvasStream, { mimeType: chosenMime });
         mediaRecorder.ondataavailable = e => {
           if (e.data && e.data.size > 0) recChunks.push(e.data);
         };
