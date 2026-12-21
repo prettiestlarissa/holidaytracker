@@ -3,14 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1E3A5F" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Holiday Tracker" />
   <title>Hafizh Iman Nauf Holiday Tracker • Pylon'26</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Inter Font -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link id="dynamicManifest" rel="manifest" />
 
+  <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -259,10 +260,12 @@
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
         </button>
 
-        <button onclick="toggleTheme()" title="Ganti Tema" class="w-8 h-8 rounded-lg border border-hairline-light dark:border-hairline-dark bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center justify-center transition">
-          <!-- Sun / Moon -->
-          <svg id="iconSun" class="w-4 h-4 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-          <svg id="iconMoon" class="w-4 h-4 block dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        <button onclick="toggleAppFullscreen()" title="Mode Fullscreen (Tanpa Tampilan Browser)" class="w-8 h-8 rounded-lg border border-hairline-light dark:border-hairline-dark bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center justify-center transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+        </button>
+
+        <button id="btnInstallPwa" onclick="installPwaApp()" title="Install ke Chrome (Standalone App)" class="hidden items-center gap-1 bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold px-2.5 py-1.5 rounded-lg shadow-sm transition">
+          <span>Install</span>
         </button>
 
         <button onclick="openTaskModal()" class="inline-flex items-center gap-1.5 bg-navy hover:bg-navy-light text-white text-xs font-semibold px-3 py-1.5 rounded-lg shadow-sm transition">
@@ -1042,6 +1045,396 @@
     }
 
     // =========================================================================
+    // CORE HELPERS, THEME, NAVIGATION & DATA
+    // =========================================================================
+    function applyTheme(mode) {
+      const html = document.documentElement;
+      const isDark = mode === 'dark';
+      html.classList.toggle('dark', isDark);
+      html.classList.toggle('light', !isDark);
+      localStorage.setItem(KEYS.theme, isDark ? 'dark' : 'light');
+      const lbl = document.getElementById('sidebarThemeLabel');
+      if (lbl) lbl.textContent = isDark ? 'Mode Terang' : 'Mode Gelap';
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.contains('dark');
+      applyTheme(isDark ? 'light' : 'dark');
+    }
+
+    function toast(msg, type = 'success') {
+      const box = document.getElementById('toastContainer');
+      if (!box) return;
+      const el = document.createElement('div');
+      const color = type === 'error'
+        ? 'bg-rose-600 text-white'
+        : type === 'info'
+          ? 'bg-slate-800 text-white'
+          : 'bg-emerald-600 text-white';
+      el.className = `pointer-events-auto text-xs font-semibold px-3.5 py-2.5 rounded-xl shadow-lg transition-all ${color}`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(6px)';
+        setTimeout(() => el.remove(), 220);
+      }, 2600);
+    }
+
+    function copyToClipboard(text, okMsg = 'Disalin!') {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        toast(okMsg);
+      } catch {
+        toast('Gagal menyalin teks', 'error');
+      }
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      const target = document.getElementById('tab-' + tab);
+      if (target) target.classList.remove('hidden');
+
+      const title = document.getElementById('topbarTitle');
+      if (title) title.textContent = TAB_TITLES[tab] || 'Beranda';
+
+      document.querySelectorAll('[data-nav]').forEach(btn => {
+        const active = btn.dataset.nav === tab;
+        btn.classList.toggle('bg-navy/10', active);
+        btn.classList.toggle('dark:bg-sky-500/15', active);
+        btn.classList.toggle('text-navy', active);
+        btn.classList.toggle('dark:text-sky-300', active);
+        btn.classList.toggle('text-slate-600', !active);
+        btn.classList.toggle('dark:text-slate-400', !active);
+      });
+
+      document.querySelectorAll('[data-mnav]').forEach(btn => {
+        const active = btn.dataset.mnav === tab;
+        btn.classList.toggle('text-navy', active);
+        btn.classList.toggle('dark:text-sky-400', active);
+        btn.classList.toggle('text-slate-400', !active);
+        btn.classList.toggle('dark:text-slate-500', !active);
+      });
+
+      if (tab === 'timeline') renderTimeline();
+      if (tab === 'calendar') renderCalendar();
+      if (tab === 'links') renderLinks();
+      if (tab === 'videos') renderVideos();
+      if (tab === 'templates') renderTemplates();
+    }
+
+    function toggleSidebarDrawer(force) {
+      const el = document.getElementById('mobileSidebarBackdrop');
+      if (!el) return;
+      const show = typeof force === 'boolean' ? force : el.classList.contains('hidden');
+      el.classList.toggle('hidden', !show);
+    }
+
+    function toggleMobileMenu(force) {
+      const sheet = document.getElementById('mobileMenuSheet');
+      if (!sheet) return;
+      const show = typeof force === 'boolean' ? force : sheet.classList.contains('hidden');
+      sheet.classList.toggle('hidden', !show);
+      sheet.classList.toggle('flex', show);
+    }
+
+    function timeToMin(hhmm) {
+      if (!hhmm || !hhmm.includes(':')) return 0;
+      const [h, m] = hhmm.split(':').map(Number);
+      return (h || 0) * 60 + (m || 0);
+    }
+
+    function minToTime(min) {
+      const clamped = Math.max(0, Math.min(1440, Math.round(min)));
+      const h = Math.floor(clamped / 60) % 24;
+      const m = clamped % 60;
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+    }
+
+    function fmtDur(min) {
+      const m = Math.max(0, Math.round(min || 0));
+      if (m < 60) return `${m}m`;
+      const h = Math.floor(m / 60);
+      const r = m % 60;
+      return r ? `${h}j ${r}m` : `${h}j`;
+    }
+
+    function formatDateLong(ds) {
+      try {
+        const d = new Date(ds + 'T00:00:00');
+        return d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      } catch {
+        return ds;
+      }
+    }
+
+    function catBadge(cat) {
+      if (cat === 'Olahraga') return 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300';
+      if (cat === 'Tugas') return 'bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300';
+      if (cat === 'Vlog') return 'bg-violet-50 dark:bg-violet-500/15 text-violet-700 dark:text-violet-300';
+      return 'bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300';
+    }
+
+    function catColor(cat) {
+      if (cat === 'Olahraga') return '#10B981';
+      if (cat === 'Tugas') return '#3B82F6';
+      if (cat === 'Vlog') return '#8B5CF6';
+      return '#F59E0B';
+    }
+
+    function shiftDate(delta) {
+      const d = new Date(currentDate + 'T00:00:00');
+      d.setDate(d.getDate() + delta);
+      currentDate = d.toISOString().slice(0, 10);
+      renderAll();
+    }
+
+    function goToday() {
+      currentDate = new Date().toISOString().slice(0, 10);
+      calYear = new Date().getFullYear();
+      calMonth = new Date().getMonth();
+      renderAll();
+    }
+
+    function toggleTaskDone(id) {
+      const t = tasks.find(x => x.id === id);
+      if (!t) return;
+      t.done = !t.done;
+      saveTasks();
+      renderAll();
+    }
+
+    function deleteTask(id) {
+      tasks = tasks.filter(x => x.id !== id);
+      saveTasks();
+      renderAll();
+      toast('Agenda dihapus', 'info');
+    }
+
+    function addDailyWorkoutPackage() {
+      const pkg = [
+        { title: 'Sit-Up Pagi', startTime: '06:00', duration: 15, flexible: false, category: 'Olahraga', notes: '3×25 reps' },
+        { title: 'Push-Up Pagi', startTime: '06:20', duration: 15, flexible: false, category: 'Olahraga', notes: '3×20 reps' },
+        { title: 'Sit-Up Sore', startTime: '16:30', duration: 15, flexible: false, category: 'Olahraga', notes: '3×25 reps' },
+        { title: 'Push-Up Sore', startTime: '16:50', duration: 15, flexible: false, category: 'Olahraga', notes: '3×20 reps' },
+        { title: 'Lari (Flexible)', startTime: '', duration: 30, flexible: true, category: 'Olahraga', notes: 'Target 3-5 km' },
+      ];
+      let added = 0;
+      pkg.forEach((p, idx) => {
+        const exists = tasks.some(t => t.date === currentDate && t.title.toLowerCase() === p.title.toLowerCase());
+        if (!exists) {
+          tasks.push({ id: 't_' + Date.now() + '_' + idx, date: currentDate, done: false, ...p });
+          added++;
+        }
+      });
+      saveTasks();
+      renderAll();
+      toast(added ? `${added} menu olahraga ditambahkan!` : 'Paket olahraga hari ini sudah lengkap');
+    }
+
+    function computeDaySchedule(ds) {
+      const dayTasks = tasks.filter(t => t.date === ds);
+      const flexible = dayTasks.filter(t => t.flexible);
+      const fixed = dayTasks
+        .filter(t => !t.flexible && t.startTime)
+        .map(t => {
+          const start = timeToMin(t.startTime);
+          const dur = Math.max(5, Number(t.duration) || 30);
+          return { ...t, start, end: Math.min(1440, start + dur), dur };
+        })
+        .sort((a, b) => a.start - b.start);
+
+      const merged = [];
+      fixed.forEach(s => {
+        if (!merged.length || s.start > merged[merged.length - 1].end) {
+          merged.push({ start: s.start, end: s.end });
+        } else {
+          merged[merged.length - 1].end = Math.max(merged[merged.length - 1].end, s.end);
+        }
+      });
+
+      const busyMin = merged.reduce((acc, m) => acc + (m.end - m.start), 0);
+      const freeMin = Math.max(0, 1440 - busyMin);
+      const freeWindows = [];
+      let cursor = 0;
+      merged.forEach(m => {
+        if (m.start - cursor >= 30) freeWindows.push({ start: cursor, end: m.start, dur: m.start - cursor });
+        cursor = m.end;
+      });
+      if (1440 - cursor >= 30) freeWindows.push({ start: cursor, end: 1440, dur: 1440 - cursor });
+
+      return { dayTasks, fixed, flexible, busyMin, freeMin, freeWindows };
+    }
+
+    function polarToXY(cx, cy, r, angleDeg) {
+      const rad = (angleDeg - 90) * Math.PI / 180;
+      return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+    }
+
+    function arcPath(cx, cy, r, startMin, endMin) {
+      const a1 = (startMin / 1440) * 360;
+      const a2 = Math.min((endMin / 1440) * 360, a1 + 359.5);
+      const p1 = polarToXY(cx, cy, r, a1);
+      const p2 = polarToXY(cx, cy, r, a2);
+      const large = a2 - a1 > 180 ? 1 : 0;
+      return `M ${p1.x} ${p1.y} A ${r} ${r} 0 ${large} 1 ${p2.x} ${p2.y}`;
+    }
+
+    function hoverClockInfo(id, title, meta, color) {
+      const box = document.getElementById('tlInspector');
+      if (!box) return;
+      box.classList.remove('hidden');
+      document.getElementById('tlInspTitle').textContent = title;
+      document.getElementById('tlInspMeta').textContent = meta;
+      document.getElementById('tlInspDot').style.backgroundColor = color;
+      const btn = document.getElementById('tlInspEditBtn');
+      if (btn) btn.onclick = () => openEditTask(id);
+    }
+
+    function buildRadialClockSvg(ds, compact = false) {
+      const { fixed, busyMin, freeMin } = computeDaySchedule(ds);
+      const cx = 180, cy = 180, r = 128;
+      const sw = compact ? 22 : 28;
+      const now = new Date();
+      const nowMin = now.getHours() * 60 + now.getMinutes();
+      const nowAngle = (nowMin / 1440) * 360;
+      const hand = polarToXY(cx, cy, r + 6, nowAngle);
+
+      const segs = fixed.map(s => {
+        const col = catColor(s.category);
+        const meta = `${minToTime(s.start)} – ${minToTime(s.end)} (${fmtDur(s.dur)}) · ${s.category}`;
+        const evt = compact
+          ? ''
+          : `onmouseenter="hoverClockInfo('${s.id}', '${esc(s.title)}', '${esc(meta)}', '${col}')" onclick="openEditTask('${s.id}')"`;
+        return `<path d="${arcPath(cx, cy, r, s.start, s.end)}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="butt" class="cursor-pointer transition-opacity hover:opacity-80" ${evt}><title>${esc(s.title)} (${esc(meta)})</title></path>`;
+      }).join('');
+
+      const labels = compact ? '' : `
+        <text x="180" y="22" text-anchor="middle" class="fill-slate-400 text-[12px] font-semibold">00:00</text>
+        <text x="342" y="184" text-anchor="middle" class="fill-slate-400 text-[12px] font-semibold">06:00</text>
+        <text x="180" y="346" text-anchor="middle" class="fill-slate-400 text-[12px] font-semibold">12:00</text>
+        <text x="18" y="184" text-anchor="middle" class="fill-slate-400 text-[12px] font-semibold">18:00</text>
+      `;
+
+      return `
+        <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-dasharray="6 6" class="text-slate-200 dark:text-slate-800 cursor-pointer" onclick="openTaskModal('${ds}', '09:00')"></circle>
+        ${segs}
+        <line x1="${cx}" y1="${cy}" x2="${hand.x}" y2="${hand.y}" stroke="#EF4444" stroke-width="2" stroke-linecap="round" opacity="0.7"></line>
+        <circle cx="${cx}" cy="${cy}" r="4" fill="#EF4444"></circle>
+        <text x="${cx}" y="${cy - 8}" text-anchor="middle" class="fill-slate-900 dark:fill-white text-[22px] font-bold tabular">${fmtDur(busyMin)}</text>
+        <text x="${cx}" y="${cy + 14}" text-anchor="middle" class="fill-emerald-600 dark:fill-emerald-400 text-[12px] font-semibold tabular">${fmtDur(freeMin)} kosong</text>
+        ${labels}
+      `;
+    }
+
+    function loadData() {
+      try { tasks = JSON.parse(localStorage.getItem(KEYS.tasks) || '[]'); } catch { tasks = []; }
+      try { links = JSON.parse(localStorage.getItem(KEYS.links) || '[]'); } catch { links = []; }
+      try { templates = JSON.parse(localStorage.getItem(KEYS.templates) || '[]'); } catch { templates = []; }
+
+      if (!Array.isArray(tasks) || !tasks.length) {
+        tasks = [
+          { id: 't_seed_1', title: 'Sit-Up Pagi', date: currentDate, category: 'Olahraga', startTime: '06:00', duration: 15, flexible: false, notes: '3×25 reps', done: false },
+          { id: 't_seed_2', title: 'Push-Up Pagi', date: currentDate, category: 'Olahraga', startTime: '06:20', duration: 15, flexible: false, notes: '3×20 reps', done: false },
+          { id: 't_seed_3', title: 'Sit-Up Sore', date: currentDate, category: 'Olahraga', startTime: '16:30', duration: 15, flexible: false, notes: '3×25 reps', done: false },
+          { id: 't_seed_4', title: 'Push-Up Sore', date: currentDate, category: 'Olahraga', startTime: '16:50', duration: 15, flexible: false, notes: '3×20 reps', done: false },
+          { id: 't_seed_5', title: 'Lari (Flexible)', date: currentDate, category: 'Olahraga', startTime: '', duration: 30, flexible: true, notes: 'Target 3-5 km', done: false },
+        ];
+        localStorage.setItem(KEYS.tasks, JSON.stringify(tasks));
+      }
+
+      if (!Array.isArray(templates) || !templates.length) {
+        templates = [
+          {
+            id: 'tpl_1',
+            title: 'Kirim Tugas via WhatsApp (Sopan)',
+            body: 'Selamat pagi/siang/sore Bapak/Ibu, izin mengumpulkan tugas {judul_tugas}.\n\nNama: {nama}\nNIT: {nit}\nKelas: {kelas}\nLink Tugas: {link}\n\nTerima kasih Bapak/Ibu.'
+          },
+          {
+            id: 'tpl_2',
+            title: 'Kirim Tugas via Email',
+            body: 'Yth. Bapak/Ibu Dosen,\n\nDengan hormat, bersama ini saya {nama} (NIT: {nit}, Kelas: {kelas}) mengirimkan tugas {judul_tugas} melalui tautan berikut:\n{link}\n\nAtas perhatian Bapak/Ibu saya ucapkan terima kasih.'
+          },
+        ];
+        localStorage.setItem(KEYS.templates, JSON.stringify(templates));
+      }
+
+      let profile = {};
+      try { profile = JSON.parse(localStorage.getItem(KEYS.profile) || '{}'); } catch {}
+      const setV = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
+      setV('varNama', profile.nama ?? 'Hafizh Iman Nauf');
+      setV('varNit', profile.nit ?? '');
+      setV('varKelas', profile.kelas ?? "Pylon'26 · D-III TPU");
+      setV('varJudul', profile.judul ?? '');
+      setV('varLink', profile.link ?? '');
+    }
+
+    function renderOverview() {
+      const { dayTasks, busyMin, freeMin } = computeDaySchedule(currentDate);
+      const done = dayTasks.filter(t => t.done).length;
+      const total = dayTasks.length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+
+      const setT = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+      setT('overviewGreetingSub', `${formatDateLong(currentDate)} · Tetap konsisten jaga kebugaran dan tugas libur.`);
+      setT('kpiPercentBadge', `${pct}%`);
+      setT('kpiTodoRatio', `${done} / ${total}`);
+      setT('kpiBusyTime', fmtDur(busyMin));
+      setT('kpiFreeTime', `· ${fmtDur(freeMin)} kosong`);
+      setT('kpiUploadStat', `${videos.length} Video`);
+      setT('kpiLinkSub', `${links.length} link tersimpan di Bank Drive`);
+      setT('overviewTimelineLabel', `${formatDateLong(currentDate)} · ${fmtDur(busyMin)} terjadwal`);
+      setT('topbarStatPill', `${done}/${total} selesai`);
+      setT('topbarDatePill', currentDate);
+      setT('sidebarTodoCount', `${done}/${total}`);
+
+      const todoBar = document.getElementById('kpiTodoBar');
+      if (todoBar) todoBar.style.width = `${pct}%`;
+      const busyBar = document.getElementById('kpiBusyBar');
+      if (busyBar) busyBar.style.width = `${Math.min(100, (busyMin / 1440) * 100)}%`;
+
+      const clockBox = document.getElementById('overviewClockContainer');
+      if (clockBox) {
+        clockBox.innerHTML = `<svg viewBox="0 0 360 360" class="w-full h-full select-none">${buildRadialClockSvg(currentDate, true)}</svg>`;
+      }
+
+      const quickBox = document.getElementById('overviewQuickList');
+      if (quickBox) {
+        quickBox.innerHTML = dayTasks.length
+          ? dayTasks.slice(0, 6).map(t => `
+            <div class="px-5 py-3 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <input type="checkbox" class="task-check" ${t.done ? 'checked' : ''} onchange="toggleTaskDone('${t.id}')" />
+                <div class="min-w-0">
+                  <p class="text-sm font-medium ${t.done ? 'line-through text-slate-400' : 'text-slate-900 dark:text-white'} truncate">${esc(t.title)}</p>
+                  <p class="tabular text-[11px] text-slate-500">${t.flexible ? 'Flexible' : esc(t.startTime)} · ${fmtDur(t.duration || 30)}</p>
+                </div>
+              </div>
+              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${catBadge(t.category)} shrink-0">${esc(t.category)}</span>
+            </div>`).join('')
+          : `<div class="p-6 text-center text-xs text-slate-400">Belum ada agenda hari ini.</div>`;
+      }
+    }
+
+    function renderAll() {
+      const inp = document.getElementById('todoDateInput');
+      if (inp) inp.value = currentDate;
+      renderOverview();
+      renderTodos();
+      renderTimeline();
+      renderCalendar();
+      renderLinks();
+      renderTemplates();
+    }
+
+    // =========================================================================
     // FIREBASE REALTIME DATABASE SYNC & DOWNLOAD APP FOR CHROME
     // =========================================================================
     let fbPushTimer = null;
@@ -1149,435 +1542,60 @@
       toast('File HTML diunduh! Buka lewat Chrome.');
     }
 
-    function toast(msg, type = 'success') {
-      const box = document.getElementById('toastContainer');
-      if (!box) return;
-      const el = document.createElement('div');
-      const colors = {
-        success: 'bg-slate-900 text-white dark:bg-white dark:text-slate-900',
-        info: 'bg-sky-600 text-white',
-        error: 'bg-rose-600 text-white'
+    // PWA Standalone Manifest & Fullscreen
+    let deferredInstallPrompt = null;
+
+    function initPwaManifest() {
+      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#1E3A5F"/><path d="M138 142 124 88l24-24c10-10 14-24 10-30-6-4-20 0-30 10l-24 24-54-14c-4-1-7 1-8 4l-2 4c-1 3 0 7 3 9l40 24-14 20H46l-7 7 20 14 14 20 7-7v-20l20-14 24 40c2 3 6 4 9 3l4-2c3-1 5-4 4-8z" fill="#fff"/></svg>`;
+      const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+      const manifest = {
+        name: "Hafizh Iman Nauf Holiday Tracker • Pylon'26",
+        short_name: "Holiday Tracker",
+        description: "Tracker tugas, olahraga, vlog, bank drive, dan recorder Pylon'26.",
+        start_url: location.href,
+        display: "standalone",
+        background_color: "#F6F7F9",
+        theme_color: "#1E3A5F",
+        icons: [
+          { src: iconUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
+          { src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+        ]
       };
-      el.className = `pointer-events-auto text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg transition-all duration-300 ${colors[type] || colors.success}`;
-      el.textContent = msg;
-      box.appendChild(el);
-      setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translateY(6px)'; setTimeout(() => el.remove(), 250); }, 2600);
+      const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+      const link = document.getElementById('dynamicManifest');
+      if (link) link.href = URL.createObjectURL(blob);
     }
 
-    function copyToClipboard(text, okMsg = 'Disalin ke clipboard!') {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand('copy');
-        toast(okMsg);
-      } catch {
-        toast('Gagal menyalin teks', 'error');
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById('btnInstallPwa');
+      if (btn) {
+        btn.classList.remove('hidden');
+        btn.classList.add('inline-flex');
       }
-      ta.remove();
-    }
+    });
 
-    function applyTheme(mode) {
-      const isDark = mode === 'dark';
-      document.documentElement.classList.toggle('dark', isDark);
-      localStorage.setItem(KEYS.theme, isDark ? 'dark' : 'light');
-      const lbl = document.getElementById('sidebarThemeLabel');
-      if (lbl) lbl.textContent = isDark ? 'Mode Terang' : 'Mode Gelap';
-    }
-
-    function toggleTheme() {
-      const isDark = document.documentElement.classList.contains('dark');
-      applyTheme(isDark ? 'light' : 'dark');
-    }
-
-    function toggleSidebarDrawer(force) {
-      const backdrop = document.getElementById('mobileSidebarBackdrop');
-      if (!backdrop) return;
-      const shouldOpen = typeof force === 'boolean' ? force : backdrop.classList.contains('hidden');
-      backdrop.classList.toggle('hidden', !shouldOpen);
-    }
-
-    function toggleMobileMenu(force) {
-      const sheet = document.getElementById('mobileMenuSheet');
-      if (!sheet) return;
-      const shouldOpen = typeof force === 'boolean' ? force : sheet.classList.contains('hidden');
-      sheet.classList.toggle('hidden', !shouldOpen);
-      sheet.classList.toggle('flex', shouldOpen);
-    }
-
-    function switchTab(tab) {
-      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
-      const target = document.getElementById('tab-' + tab);
-      if (target) target.classList.remove('hidden');
-
-      const titleEl = document.getElementById('topbarTitle');
-      if (titleEl) titleEl.textContent = TAB_TITLES[tab] || 'Beranda';
-
-      document.querySelectorAll('.nav-btn').forEach(btn => {
-        const active = btn.dataset.nav === tab;
-        btn.className = `nav-btn w-full flex items-center ${btn.dataset.nav === 'todos' || btn.dataset.nav === 'videos' ? 'justify-between' : 'gap-2.5'} px-3 py-2 rounded-lg text-[13px] font-medium transition-all ` +
-          (active
-            ? 'bg-navy/10 dark:bg-sky-500/15 text-navy dark:text-sky-300 font-semibold'
-            : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-white');
-      });
-
-      document.querySelectorAll('.mnav-btn').forEach(btn => {
-        const active = btn.dataset.mnav === tab;
-        btn.className = 'mnav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg transition ' +
-          (active ? 'text-navy dark:text-sky-400' : 'text-slate-400 dark:text-slate-500');
-      });
-
-      if (tab === 'timeline') renderTimeline();
-      if (tab === 'calendar') renderCalendar();
-      if (tab === 'templates') renderTemplates();
-      if (tab === 'videos') renderVideos();
-      if (tab === 'links') renderLinks();
-      if (tab === 'overview') renderOverview();
-      if (tab === 'todos') renderTodos();
-    }
-
-    // =========================================================================
-    // DATA PERSISTENCE & DEFAULT SEEDS
-    // =========================================================================
-    function getWorkoutSeeds(date) {
-      return [
-        { id: `w_${date}_1`, title: 'Sit-Up Pagi', date, category: 'Olahraga', flexible: false, startTime: '05:30', duration: 20, notes: '3 × 25 reps', done: false },
-        { id: `w_${date}_2`, title: 'Push-Up Pagi', date, category: 'Olahraga', flexible: false, startTime: '05:55', duration: 20, notes: '3 × 20 reps', done: false },
-        { id: `w_${date}_3`, title: 'Sit-Up Sore', date, category: 'Olahraga', flexible: false, startTime: '16:30', duration: 20, notes: '3 × 25 reps', done: false },
-        { id: `w_${date}_4`, title: 'Push-Up Sore', date, category: 'Olahraga', flexible: false, startTime: '16:55', duration: 20, notes: '3 × 20 reps', done: false },
-        { id: `w_${date}_5`, title: 'Lari (Flexible)', date, category: 'Olahraga', flexible: true, startTime: '', duration: 40, notes: 'Target 3–5 km, pilih slot waktu kosong', done: false },
-      ];
-    }
-
-    function loadData() {
-      try { tasks = JSON.parse(localStorage.getItem(KEYS.tasks) || '[]'); } catch { tasks = []; }
-      try { links = JSON.parse(localStorage.getItem(KEYS.links) || '[]'); } catch { links = []; }
-      try { templates = JSON.parse(localStorage.getItem(KEYS.templates) || '[]'); } catch { templates = []; }
-
-      if (!tasks.length) {
-        tasks = [
-          ...getWorkoutSeeds(currentDate),
-          { id: 'seed_t1', title: 'Kerjakan Laporan Praktikum', date: currentDate, category: 'Tugas', flexible: false, startTime: '09:00', duration: 90, notes: 'Upload ke Drive & LMS', done: false },
-          { id: 'seed_v1', title: 'Take & Edit Vlog Libur', date: currentDate, category: 'Vlog', flexible: false, startTime: '13:30', duration: 60, notes: 'Simpan ke Gudang Video', done: false },
-        ];
-        saveTasks();
+    async function installPwaApp() {
+      if (!deferredInstallPrompt) {
+        toast('Di Chrome: klik menu ⋮ > Simpan & Bagikan > Install sebagai Aplikasi', 'info');
+        return;
       }
-
-      if (!links.length) {
-        links = [
-          { id: 'l_seed1', title: 'Folder Google Drive Tugas Libur', category: 'Google Drive', url: 'https://drive.google.com', notes: 'Bank utama file tugas & video' },
-          { id: 'l_seed2', title: 'Form Upload Tugas Poltekbang', category: 'Upload Form', url: 'https://forms.google.com', notes: 'Pastikan link Drive sudah Anyone with the link' },
-        ];
-        saveLinks();
-      }
-
-      if (!templates.length) {
-        templates = [
-          {
-            id: 'tpl_1',
-            title: 'Kirim Tugas via WhatsApp (Formal)',
-            body: `Selamat pagi/siang/sore, izin melaporkan.\n\nSaya {nama} (NIT: {nit}, Kelas: {kelas}) telah menyelesaikan dan mengunggah tugas "{judul_tugas}".\n\nBerikut tautan pengumpulan:\n{link}\n\nTerima kasih, mohon arahannya.`
-          },
-          {
-            id: 'tpl_2',
-            title: 'Kirim Link Video / Vlog',
-            body: `Assalamu'alaikum / Selamat pagi.\nIzin mengirimkan link dokumentasi/vlog "{judul_tugas}" atas nama {nama} ({kelas}).\n\nLink Video:\n{link}\n\nTerima kasih.`
-          },
-        ];
-        saveTemplates();
-      }
-
-      let profile = {};
-      try { profile = JSON.parse(localStorage.getItem(KEYS.profile) || '{}'); } catch { profile = {}; }
-      const setV = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
-      setV('varNama', profile.nama ?? 'Hafizh Iman Nauf');
-      setV('varNit', profile.nit ?? '');
-      setV('varKelas', profile.kelas ?? "Pylon'26 · D-III TPU");
-      setV('varJudul', profile.judul ?? '');
-      setV('varLink', profile.link ?? '');
+      deferredInstallPrompt.prompt();
+      const { outcome } = await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      const btn = document.getElementById('btnInstallPwa');
+      if (btn) { btn.classList.add('hidden'); btn.classList.remove('inline-flex'); }
+      if (outcome === 'accepted') toast('Aplikasi berhasil di-install (Mode Standalone)!');
     }
 
-    function saveTasks() { localStorage.setItem(KEYS.tasks, JSON.stringify(tasks)); }
-    function saveLinks() { localStorage.setItem(KEYS.links, JSON.stringify(links)); }
-    function saveTemplates() { localStorage.setItem(KEYS.templates, JSON.stringify(templates)); }
-    function saveProfileVars() {
-      const profile = {
-        nama: document.getElementById('varNama')?.value || '',
-        nit: document.getElementById('varNit')?.value || '',
-        kelas: document.getElementById('varKelas')?.value || '',
-        judul: document.getElementById('varJudul')?.value || '',
-        link: document.getElementById('varLink')?.value || '',
-      };
-      localStorage.setItem(KEYS.profile, JSON.stringify(profile));
-    }
-
-    function addDailyWorkoutPackage() {
-      const seeds = getWorkoutSeeds(currentDate);
-      let added = 0;
-      seeds.forEach(s => {
-        if (!tasks.some(t => t.date === currentDate && t.title.toLowerCase() === s.title.toLowerCase())) {
-          tasks.push(s);
-          added++;
-        }
-      });
-      saveTasks();
-      renderAll();
-      toast(added ? `${added} jadwal olahraga ditambahkan!` : 'Paket olahraga hari ini sudah lengkap', added ? 'success' : 'info');
-    }
-
-    function shiftDate(delta) {
-      const d = new Date(currentDate + 'T00:00:00');
-      d.setDate(d.getDate() + delta);
-      currentDate = d.toISOString().slice(0, 10);
-      renderAll();
-    }
-
-    function goToday() {
-      const now = new Date();
-      currentDate = now.toISOString().slice(0, 10);
-      calYear = now.getFullYear();
-      calMonth = now.getMonth();
-      renderAll();
-    }
-
-    function toggleTaskDone(id) {
-      const t = tasks.find(x => x.id === id);
-      if (!t) return;
-      t.done = !t.done;
-      saveTasks();
-      renderAll();
-    }
-
-    function deleteTask(id) {
-      tasks = tasks.filter(x => x.id !== id);
-      saveTasks();
-      renderAll();
-      toast('Agenda dihapus', 'info');
-    }
-
-    function catColor(cat) {
-      return {
-        Olahraga: '#10B981',
-        Tugas: '#3B82F6',
-        Vlog: '#8B5CF6',
-        Lainnya: '#F59E0B',
-      }[cat] || '#64748B';
-    }
-
-    function catBadge(cat) {
-      const map = {
-        Olahraga: 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300',
-        Tugas: 'bg-blue-50 dark:bg-blue-500/10 text-blue-700 dark:text-blue-300',
-        Vlog: 'bg-violet-50 dark:bg-violet-500/10 text-violet-700 dark:text-violet-300',
-        Lainnya: 'bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300',
-      };
-      return map[cat] || 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
-    }
-
-    function timeToMin(hhmm) {
-      if (!hhmm || !hhmm.includes(':')) return 0;
-      const [h, m] = hhmm.split(':').map(Number);
-      return (h || 0) * 60 + (m || 0);
-    }
-
-    function minToTime(min) {
-      const m = Math.max(0, Math.min(1440, Math.round(min)));
-      return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
-    }
-
-    function fmtDur(min) {
-      const h = Math.floor(min / 60);
-      const m = min % 60;
-      if (h && m) return `${h}j ${m}m`;
-      if (h) return `${h}j`;
-      return `${m}m`;
-    }
-
-    function computeDaySchedule(date) {
-      const dayTasks = tasks.filter(t => t.date === date);
-      const scheduled = dayTasks
-        .filter(t => !t.flexible && t.startTime)
-        .map(t => {
-          const start = timeToMin(t.startTime);
-          const end = Math.min(1440, start + (Number(t.duration) || 30));
-          return { ...t, start, end };
-        })
-        .sort((a, b) => a.start - b.start);
-
-      const flexible = dayTasks.filter(t => t.flexible || !t.startTime);
-
-      // Merge intervals for busy / free calculation
-      const merged = [];
-      scheduled.forEach(s => {
-        if (!merged.length || s.start > merged[merged.length - 1][1]) {
-          merged.push([s.start, s.end]);
-        } else {
-          merged[merged.length - 1][1] = Math.max(merged[merged.length - 1][1], s.end);
-        }
-      });
-
-      const busyMin = merged.reduce((acc, [s, e]) => acc + (e - s), 0);
-      const freeWindows = [];
-      let cursor = 0;
-      merged.forEach(([s, e]) => {
-        if (s > cursor) freeWindows.push({ start: cursor, end: s, dur: s - cursor });
-        cursor = Math.max(cursor, e);
-      });
-      if (cursor < 1440) freeWindows.push({ start: cursor, end: 1440, dur: 1440 - cursor });
-
-      return { dayTasks, scheduled, flexible, busyMin, freeMin: 1440 - busyMin, freeWindows };
-    }
-
-    function formatDateLong(dateStr) {
-      const d = new Date(dateStr + 'T00:00:00');
-      return d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-    }
-
-    // =========================================================================
-    // RENDERERS
-    // =========================================================================
-    function renderAll() {
-      const dtPill = document.getElementById('topbarDatePill');
-      if (dtPill) dtPill.textContent = formatDateLong(currentDate);
-
-      const tdInput = document.getElementById('todoDateInput');
-      if (tdInput) tdInput.value = currentDate;
-
-      const dayTasks = tasks.filter(t => t.date === currentDate);
-      const doneCount = dayTasks.filter(t => t.done).length;
-      const statPill = document.getElementById('topbarStatPill');
-      if (statPill) statPill.textContent = `${doneCount}/${dayTasks.length} selesai`;
-      const sideTodo = document.getElementById('sidebarTodoCount');
-      if (sideTodo) sideTodo.textContent = dayTasks.length - doneCount;
-
-      renderOverview();
-      renderTodos();
-      renderTimeline();
-      renderCalendar();
-      renderLinks();
-      renderTemplates();
-    }
-
-    function buildRadialClockSvg(date, compact = false) {
-      const { scheduled, freeWindows, busyMin, freeMin } = computeDaySchedule(date);
-      const cx = 180, cy = 180, r = 126, sw = compact ? 22 : 28;
-      const toXY = (min, rad = r) => {
-        const ang = (min / 1440) * Math.PI * 2 - Math.PI / 2;
-        return [cx + rad * Math.cos(ang), cy + rad * Math.sin(ang)];
-      };
-      const arcPath = (start, end, rad = r) => {
-        const s = Math.max(0, start), e = Math.min(1440, end);
-        if (e - s <= 0.5) return '';
-        const [x1, y1] = toXY(s, rad);
-        const [x2, y2] = toXY(e === 1440 ? 1439.9 : e, rad);
-        const large = (e - s) > 720 ? 1 : 0;
-        return `M ${x1.toFixed(2)} ${y1.toFixed(2)} A ${rad} ${rad} 0 ${large} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`;
-      };
-
-      let parts = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="currentColor" class="text-slate-100 dark:text-slate-800/90" stroke-width="${sw}" />`;
-
-      // Free windows dashed
-      freeWindows.forEach(fw => {
-        const d = arcPath(fw.start + 3, fw.end - 3, r);
-        if (!d) return;
-        const clickAttr = compact ? '' : `onclick="openTaskModal('${date}', '${minToTime(fw.start)}')" class="cursor-pointer hover:opacity-80"`;
-        parts += `<path d="${d}" fill="none" stroke="#94A3B8" stroke-opacity="0.35" stroke-width="${sw - 10}" stroke-dasharray="4 6" stroke-linecap="round" ${clickAttr}><title>Kosong ${minToTime(fw.start)}–${minToTime(fw.end)} (${fmtDur(fw.dur)})</title></path>`;
-      });
-
-      // Scheduled segments
-      scheduled.forEach(s => {
-        const d = arcPath(s.start, s.end, r);
-        if (!d) return;
-        const color = catColor(s.category);
-        const opacity = s.done ? 0.45 : 0.95;
-        const handlers = compact ? '' : `class="cursor-pointer transition-opacity hover:opacity-100" onclick="openEditTask('${s.id}')" onmouseenter="hoverClockInfo('${esc(s.title)}','${minToTime(s.start)}–${minToTime(s.end)} (${fmtDur(s.end - s.start)})','${color}','${s.id}')"`;
-        parts += `<path d="${d}" fill="none" stroke="${color}" stroke-opacity="${opacity}" stroke-width="${sw}" stroke-linecap="butt" ${handlers}><title>${esc(s.title)} · ${minToTime(s.start)}–${minToTime(s.end)}</title></path>`;
-      });
-
-      // Hour labels
-      const labels = [
-        [0, '00:00'], [360, '06:00'], [720, '12:00'], [1080, '18:00']
-      ];
-      labels.forEach(([m, txt]) => {
-        const [lx, ly] = toXY(m, r + sw / 2 + 18);
-        parts += `<text x="${lx.toFixed(1)}" y="${(ly + 4).toFixed(1)}" text-anchor="middle" font-size="${compact ? 11 : 12}" font-weight="600" fill="currentColor" class="text-slate-400 dark:text-slate-500 tabular">${txt}</text>`;
-      });
-
-      // Current time needle
-      const now = new Date();
-      if (date === now.toISOString().slice(0, 10)) {
-        const nm = now.getHours() * 60 + now.getMinutes();
-        const [nx, ny] = toXY(nm, r + sw / 2 + 2);
-        parts += `<line x1="${cx}" y1="${cy}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="#EF4444" stroke-width="2" stroke-linecap="round" opacity="0.85" />`;
-        parts += `<circle cx="${nx.toFixed(1)}" cy="${ny.toFixed(1)}" r="4" fill="#EF4444" />`;
-      }
-
-      // Center summary
-      parts += `<text x="${cx}" y="${cy - 6}" text-anchor="middle" font-size="${compact ? 26 : 24}" font-weight="800" fill="currentColor" class="text-slate-900 dark:text-white tabular">${fmtDur(busyMin)}</text>`;
-      parts += `<text x="${cx}" y="${cy + 16}" text-anchor="middle" font-size="${compact ? 12 : 11}" font-weight="500" fill="#10B981">${fmtDur(freeMin)} kosong</text>`;
-
-      if (compact) {
-        return `<svg viewBox="0 0 360 360" class="w-full h-full select-none">${parts}</svg>`;
-      }
-      return parts;
-    }
-
-    function hoverClockInfo(title, meta, color, id) {
-      const box = document.getElementById('tlInspector');
-      if (!box) return;
-      box.classList.remove('hidden');
-      document.getElementById('tlInspDot').style.backgroundColor = color;
-      document.getElementById('tlInspTitle').textContent = title;
-      document.getElementById('tlInspMeta').textContent = meta;
-      document.getElementById('tlInspEditBtn').onclick = () => openEditTask(id);
-    }
-
-    function renderOverview() {
-      const { dayTasks, busyMin, freeMin } = computeDaySchedule(currentDate);
-      const done = dayTasks.filter(t => t.done).length;
-      const pct = dayTasks.length ? Math.round((done / dayTasks.length) * 100) : 0;
-
-      const greet = document.getElementById('overviewGreetingSub');
-      if (greet) greet.textContent = `${formatDateLong(currentDate)} · ${dayTasks.length - done} agenda tersisa hari ini.`;
-
-      document.getElementById('kpiPercentBadge').textContent = `${pct}%`;
-      document.getElementById('kpiTodoRatio').textContent = `${done} / ${dayTasks.length}`;
-      document.getElementById('kpiTodoBar').style.width = `${pct}%`;
-
-      document.getElementById('kpiBusyTime').textContent = fmtDur(busyMin);
-      document.getElementById('kpiFreeTime').textContent = `· ${fmtDur(freeMin)} kosong`;
-      document.getElementById('kpiBusyBar').style.width = `${Math.min(100, Math.round((busyMin / 1440) * 100))}%`;
-
-      document.getElementById('kpiUploadStat').textContent = `${videos.length} Video`;
-      document.getElementById('kpiLinkSub').textContent = `${links.length} link tersimpan di Bank Drive`;
-
-      const ovLbl = document.getElementById('overviewTimelineLabel');
-      if (ovLbl) ovLbl.textContent = `${fmtDur(busyMin)} terjadwal · ${fmtDur(freeMin)} kosong`;
-
-      const clockBox = document.getElementById('overviewClockContainer');
-      if (clockBox) clockBox.innerHTML = buildRadialClockSvg(currentDate, true);
-
-      const qList = document.getElementById('overviewQuickList');
-      if (qList) {
-        if (!dayTasks.length) {
-          qList.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">Belum ada agenda hari ini. Klik <strong>+ Tambah</strong> atau <strong>+ Paket Olahraga</strong>.</div>`;
-        } else {
-          qList.innerHTML = dayTasks.slice(0, 6).map(t => `
-            <div class="px-5 py-3 flex items-center justify-between gap-3 hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition">
-              <div class="flex items-center gap-3 min-w-0">
-                <input type="checkbox" class="task-check" ${t.done ? 'checked' : ''} onchange="toggleTaskDone('${t.id}')" />
-                <div class="min-w-0">
-                  <p class="text-sm font-medium ${t.done ? 'line-through text-slate-400' : 'text-slate-900 dark:text-white'} truncate">${esc(t.title)}</p>
-                  <p class="tabular text-xs text-slate-500 dark:text-slate-400">${t.flexible ? 'Flexible' : esc(t.startTime)} · ${fmtDur(t.duration || 30)}</p>
-                </div>
-              </div>
-              <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full shrink-0 ${catBadge(t.category)}">${esc(t.category)}</span>
-            </div>
-          `).join('');
-        }
+    function toggleAppFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().then(() => {
+          toast('Mode Fullscreen aktif');
+        }).catch(() => toast('Browser menolak fullscreen', 'error'));
+      } else {
+        document.exitFullscreen?.();
       }
     }
 
@@ -2561,6 +2579,7 @@
     // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
       applyTheme(localStorage.getItem(KEYS.theme) || 'light');
+      initPwaManifest();
       loadData();
       const recFolderInp = document.getElementById('recFolder');
       if (recFolderInp) recFolderInp.value = currentDate;
