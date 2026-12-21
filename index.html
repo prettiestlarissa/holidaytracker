@@ -256,63 +256,44 @@
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
         </button>
 
-        <button onclick="downloadAppHtml()" title="Download HTML untuk Chrome" class="w-8 h-8 rounded-lg border border-hairline-light dark:border-hairline-dark bg-white dark:bg-slate-900 text-sky-600 dark:text-sky-400 hover:bg-sky-50 dark:hover:bg-sky-500/10 flex items-center justify-center transition">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        </button>
-
-        <button onclick="toggleAppFullscreen()" title="Mode Fullscreen (Tanpa Tampilan Browser)" class="w-8 h-8 rounded-lg border border-hairline-light dark:border-hairline-dark bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center justify-center transition">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
-        </button>
-
         <button id="btnInstallPwa" onclick="installPwaApp()" title="Install ke Chrome (Standalone App)" class="hidden items-center gap-1 bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold px-2.5 py-1.5 rounded-lg shadow-sm transition">
           <span>Install</span>
         </button>
 
         <button onclick="openTaskModal()" class="inline-flex items-center gap-1.5 bg-navy hover:bg-navy-light text-white text-xs font-semibold px-3 py-1.5 rounded-lg shadow-sm transition">
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-          <span>Tambah</span>
+          <span>+ Tambah</span>
         </button>
       </div>
     </header>
 
-    <!-- Content Container -->
-    <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-12">
+    <!-- Main Scrollable Content -->
+    <main class="flex-1 p-4 sm:p-6 max-w-6xl w-full mx-auto space-y-6 pb-24 lg:pb-10">
 
-      <!-- ============ 1. OVERVIEW / BERANDA ============ -->
-      <section id="tab-overview" class="tab-panel space-y-6">
-        <!-- Clean Hero Greeting -->
-        <div class="relative overflow-hidden rounded-2xl border border-hairline-light dark:border-hairline-dark bg-gradient-to-br from-white via-white to-sky-50/70 dark:from-surface-dark dark:via-surface-dark dark:to-navy/30 p-5 sm:p-6 card-soft flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div class="relative z-10">
-            <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-navy dark:text-sky-300 bg-navy/5 dark:bg-sky-500/15 border border-navy/10 dark:border-sky-400/20 px-2.5 py-0.5 rounded-full">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-              Politeknik Penerbangan Surabaya · D-III TPU
-            </span>
-            <h1 class="text-2xl sm:text-[28px] font-bold tracking-tight text-slate-900 dark:text-white mt-2.5">
-              Hafizh Iman Nauf <span class="text-slate-400 dark:text-slate-500 font-medium">· Pylon'26</span>
-            </h1>
-            <p id="overviewGreetingSub" class="text-sm text-slate-500 dark:text-slate-400 mt-1"></p>
+      <!-- ============ 1. BERANDA (OVERVIEW) ============ -->
+      <section id="tab-overview" class="tab-panel space-y-5">
+        <!-- Minimalist Hero Banner -->
+        <div class="bg-gradient-to-br from-navy to-navy-light dark:from-slate-900 dark:to-navy/60 text-white rounded-2xl p-5 sm:p-6 card-soft flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <h2 class="text-lg sm:text-xl font-bold tracking-tight">Halo, Hafizh Iman Nauf</h2>
+            <p id="overviewGreetingSub" class="text-xs sm:text-[13px] text-white/80">Tetap konsisten jaga kebugaran dan tugas libur.</p>
           </div>
-          <div class="relative z-10 flex items-center gap-2 shrink-0">
-            <button onclick="addDailyWorkoutPackage()" class="text-xs font-semibold px-3 py-2 rounded-xl border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50/80 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 transition">+ Paket Olahraga</button>
-            <button onclick="switchTab('todos')" class="text-xs font-semibold px-3.5 py-2 rounded-xl bg-navy hover:bg-navy-light text-white shadow-sm transition flex items-center gap-1.5">
-              Kelola Hari Ini
-              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-            </button>
+          <div class="flex items-center gap-2 shrink-0">
+            <button onclick="switchTab('todos')" class="text-xs font-semibold px-3.5 py-2 rounded-xl bg-white text-navy hover:bg-slate-100 transition shadow-sm">Kelola Hari Ini</button>
           </div>
         </div>
 
-        <!-- 3 Minimalist KPI Cards -->
+        <!-- KPI Cards -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
           <!-- KPI 1 -->
           <div class="bg-surface-light dark:bg-surface-dark border border-hairline-light dark:border-hairline-dark rounded-2xl p-5 card-soft flex flex-col justify-between">
             <div class="flex items-center justify-between">
               <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Progress To-Do Hari Ini</span>
-              <span id="kpiPercentBadge" class="tabular text-xs font-semibold text-sky-700 dark:text-sky-300 bg-sky-50 dark:bg-sky-500/10 px-2 py-0.5 rounded-full">0%</span>
+              <span id="kpiPercentBadge" class="tabular text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">0%</span>
             </div>
             <div class="mt-4">
               <div id="kpiTodoRatio" class="tabular text-2xl font-bold text-slate-900 dark:text-white">0 / 0</div>
               <div class="w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 mt-3 overflow-hidden">
-                <div id="kpiTodoBar" class="h-full bg-sky-600 rounded-full transition-all duration-500" style="width:0%"></div>
+                <div id="kpiTodoBar" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width:0%"></div>
               </div>
             </div>
           </div>
@@ -366,6 +347,7 @@
                 <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>Olahraga</span>
                 <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>Tugas</span>
                 <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-violet-500"></span>Vlog</span>
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-cyan-500"></span>Lapangan</span>
                 <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>Lainnya</span>
                 <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full border border-dashed border-slate-400"></span>Waktu Kosong</span>
               </div>
@@ -393,7 +375,6 @@
             <button onclick="goToday()" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Hari Ini</button>
           </div>
           <div class="flex items-center gap-2">
-            <button onclick="addDailyWorkoutPackage()" class="text-xs font-semibold px-3 py-2 rounded-lg border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 transition">+ Paket Olahraga</button>
             <button onclick="openTaskModal()" class="text-xs font-semibold px-3.5 py-2 rounded-lg bg-navy hover:bg-navy-light text-white transition">+ Tambah Agenda</button>
           </div>
         </div>
@@ -404,6 +385,7 @@
             <button onclick="setTodoFilter('Olahraga')" data-filter="Olahraga" class="todo-pill px-3 py-1.5 rounded-full text-xs font-semibold transition">Olahraga</button>
             <button onclick="setTodoFilter('Tugas')" data-filter="Tugas" class="todo-pill px-3 py-1.5 rounded-full text-xs font-semibold transition">Tugas</button>
             <button onclick="setTodoFilter('Vlog')" data-filter="Vlog" class="todo-pill px-3 py-1.5 rounded-full text-xs font-semibold transition">Vlog</button>
+            <button onclick="setTodoFilter('Lapangan')" data-filter="Lapangan" class="todo-pill px-3 py-1.5 rounded-full text-xs font-semibold transition">Lapangan</button>
             <button onclick="setTodoFilter('Lainnya')" data-filter="Lainnya" class="todo-pill px-3 py-1.5 rounded-full text-xs font-semibold transition">Lainnya</button>
           </div>
           <span id="todoSummaryText" class="tabular text-xs font-medium text-slate-500 dark:text-slate-400">0 dari 0 selesai</span>
@@ -445,6 +427,7 @@
                 <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>Olahraga</span>
                 <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-50 dark:bg-blue-500/10 text-blue-700 dark:text-blue-300"><span class="w-2 h-2 rounded-full bg-blue-500"></span>Tugas</span>
                 <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-violet-50 dark:bg-violet-500/10 text-violet-700 dark:text-violet-300"><span class="w-2 h-2 rounded-full bg-violet-500"></span>Vlog</span>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-cyan-50 dark:bg-cyan-500/10 text-cyan-700 dark:text-cyan-300"><span class="w-2 h-2 rounded-full bg-cyan-500"></span>Lapangan</span>
                 <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300"><span class="w-2 h-2 rounded-full bg-amber-500"></span>Lainnya</span>
               </div>
               <div id="tlInspector" class="hidden rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-hairline-light dark:border-hairline-dark px-4 py-3.5 flex items-center justify-between gap-3">
@@ -581,41 +564,61 @@
       <!-- ============ 6B. RECORDER & EDITABLE TIMESTAMPS ============ -->
       <section id="tab-recorder" class="tab-panel hidden space-y-5">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          <div class="lg:col-span-7 bg-surface-light dark:bg-surface-dark border border-hairline-light dark:border-hairline-dark rounded-2xl p-5 card-soft space-y-4">
+          <!-- Camera & Recording Panel -->
+          <div class="lg:col-span-7 bg-surface-light dark:bg-surface-dark border border-hairline-light dark:border-hairline-dark rounded-2xl p-4 sm:p-5 card-soft space-y-4">
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-2">
                 <span id="recDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
-                <h3 class="text-sm font-semibold text-slate-900 dark:text-white">Kamera &amp; Perekam Video</h3>
+                <h3 class="text-sm font-semibold text-slate-900 dark:text-white">Kamera &amp; Perekam</h3>
               </div>
-              <span id="recTimer" class="tabular text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">00:00</span>
+              <span id="recTimer" class="tabular text-xs font-bold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-full">00:00</span>
             </div>
-            <div class="aspect-video rounded-xl bg-slate-950 overflow-hidden relative flex items-center justify-center shadow-inner ring-1 ring-slate-800">
-              <video id="recPreview" autoplay muted playsinline class="w-full h-full object-contain"></video>
+
+            <div id="recViewfinderWrap" class="relative w-full mx-auto aspect-video bg-slate-950 rounded-2xl overflow-hidden flex items-center justify-center ring-1 ring-slate-200 dark:ring-slate-800 shadow-inner transition-all duration-300">
+              <video id="recPreview" autoplay muted playsinline class="w-full h-full object-contain hidden"></video>
               <video id="recPlayback" controls class="w-full h-full object-contain hidden"></video>
               <canvas id="recTimelapseCanvas" class="hidden"></canvas>
 
-              <!-- Viewfinder Corner Guides -->
-              <div class="pointer-events-none absolute inset-3">
-                <span class="absolute top-0 left-0 w-4 h-4 border-t-2 border-l-2 border-white/50 rounded-tl-sm"></span>
-                <span class="absolute top-0 right-0 w-4 h-4 border-t-2 border-r-2 border-white/50 rounded-tr-sm"></span>
-                <span class="absolute bottom-0 left-0 w-4 h-4 border-b-2 border-l-2 border-white/50 rounded-bl-sm"></span>
-                <span class="absolute bottom-0 right-0 w-4 h-4 border-b-2 border-r-2 border-white/50 rounded-br-sm"></span>
-              </div>
-
-              <!-- Live Top Overlay: REC / Mode Badge -->
-              <div id="recOverlayTop" class="pointer-events-none absolute top-3.5 left-4 right-4 flex items-center justify-between text-[11px] font-semibold text-white/95 drop-shadow">
-                <span class="inline-flex items-center gap-1.5 bg-black/45 backdrop-blur-sm px-2.5 py-1 rounded-full">
+              <!-- Live Top Overlay: REC / Mode Badge & Controls -->
+              <div id="recOverlayTop" class="absolute top-3.5 left-4 right-4 flex items-center justify-between text-[11px] font-semibold text-white/95 drop-shadow z-10">
+                <span class="pointer-events-none inline-flex items-center gap-1.5 bg-black/50 backdrop-blur-sm px-2.5 py-1 rounded-full">
                   <span id="recOverlayDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
                   <span id="recOverlayStatus">STANDBY</span>
+                  <span id="recOverlayTimer" class="tabular ml-0.5">00:00</span>
                 </span>
-                <span id="recOverlaySpeed" class="bg-black/45 backdrop-blur-sm px-2.5 py-1 rounded-full tabular">1x Normal</span>
+                <div class="flex items-center gap-1.5">
+                  <span id="recOverlaySpeed" class="pointer-events-none bg-black/50 backdrop-blur-sm px-2.5 py-1 rounded-full tabular">1x Normal</span>
+                  <button type="button" onclick="toggleRecAspectRatio()" title="Ubah Rasio 16:9 / 9:16" class="bg-black/50 hover:bg-black/75 backdrop-blur-sm px-2.5 py-1 rounded-full tabular transition">
+                    <span id="recRatioLabel">16:9</span>
+                  </button>
+                  <button type="button" onclick="toggleRecorderFullscreen()" title="Fullscreen Kamera" class="w-7 h-7 rounded-full bg-black/50 hover:bg-black/75 backdrop-blur-sm flex items-center justify-center transition">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                  </button>
+                </div>
               </div>
 
-              <!-- Live Bottom Overlay: Editable Date & Clock Timestamp -->
-              <div id="recClockOverlay" class="pointer-events-none absolute bottom-3.5 left-4 right-4 flex items-end justify-between text-white drop-shadow">
-                <div class="bg-black/45 backdrop-blur-sm px-3 py-1.5 rounded-lg space-y-0.5">
-                  <div id="recOverlayDateTime" class="tabular text-xs font-semibold tracking-wide">--/--/---- · --:--:--</div>
-                  <div id="recOverlayLocation" class="hidden text-[11px] font-medium text-white/90 tracking-wide"></div>
+              <!-- Live Bottom Overlay: Editable Date & Clock Timestamp + Floating Camera Controls -->
+              <div class="absolute bottom-3.5 left-4 right-4 flex flex-col gap-3 z-10">
+                <div id="recClockOverlay" class="pointer-events-none flex items-end justify-between text-white drop-shadow">
+                  <div class="bg-black/45 backdrop-blur-sm px-3 py-1.5 rounded-lg space-y-0.5">
+                    <div id="recOverlayDateTime" class="tabular text-xs font-semibold tracking-wide">--/--/---- · --:--:--</div>
+                    <div id="recOverlayLocation" class="hidden text-[11px] font-medium text-white/90 tracking-wide"></div>
+                  </div>
+                </div>
+
+                <!-- Native Camera App Floating Shutter Bar -->
+                <div class="flex items-center justify-center gap-6">
+                  <button type="button" onclick="addLiveTimestamp()" title="Tandai Timestamp" class="w-11 h-11 rounded-full bg-black/50 hover:bg-black/75 backdrop-blur-sm border border-white/20 text-white text-[10px] font-bold flex items-center justify-center transition active:scale-95">
+                    +TS
+                  </button>
+
+                  <button type="button" onclick="toggleShutterRecording()" id="btnShutter" title="Mulai / Stop Rekam" class="w-16 h-16 rounded-full border-4 border-white/90 bg-white/15 backdrop-blur-sm flex items-center justify-center shadow-lg transition active:scale-95">
+                    <span id="shutterInner" class="w-11 h-11 rounded-full bg-rose-600 transition-all duration-200"></span>
+                  </button>
+
+                  <button type="button" onclick="switchCameraFacing()" title="Switch Kamera Depan / Belakang" class="w-11 h-11 rounded-full bg-black/50 hover:bg-black/75 backdrop-blur-sm border border-white/20 text-white flex items-center justify-center transition active:scale-95">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0-4.4-3.6-8-8-8-3.3 0-6.2 2-7.4 5"/><path d="M4 3v4h4"/><path d="M4 14c0 4.4 3.6 8 8 8 3.3 0 6.2-2 7.4-5"/><path d="M20 21v-4h-4"/></svg>
+                  </button>
                 </div>
               </div>
 
@@ -662,9 +665,9 @@
 
             <div class="flex flex-wrap items-center gap-2">
               <button type="button" onclick="initRecorderCamera()" id="btnOpenCam" class="text-xs font-semibold px-3 py-2 rounded-xl border border-hairline-light dark:border-hairline-dark hover:bg-slate-50 dark:hover:bg-slate-800 transition">Buka Kamera</button>
-              <button type="button" onclick="startRecording()" id="btnStartRec" class="text-xs font-semibold px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white transition">Mulai Rekam</button>
-              <button type="button" onclick="stopRecording()" id="btnStopRec" disabled class="text-xs font-semibold px-4 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 disabled:opacity-40 transition">Stop</button>
-              <button type="button" onclick="addLiveTimestamp()" id="btnMarkTs" class="text-xs font-semibold px-3.5 py-2 rounded-xl bg-sky-50 dark:bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-500/30 hover:bg-sky-100 dark:hover:bg-sky-500/20 transition">+ Tambah Timestamp</button>
+              <span class="text-xs text-slate-500 dark:text-slate-400">Kamera aktif: <strong id="recFacingLabel" class="text-slate-700 dark:text-slate-200">Belakang</strong></span>
+              <button type="button" onclick="startRecording()" id="btnStartRec" class="hidden">Mulai</button>
+              <button type="button" onclick="stopRecording()" id="btnStopRec" disabled class="hidden">Stop</button>
             </div>
 
             <!-- Save Form -->
@@ -801,6 +804,7 @@
               <option value="Olahraga">Olahraga</option>
               <option value="Tugas">Tugas</option>
               <option value="Vlog">Vlog</option>
+              <option value="Lapangan">Lapangan</option>
               <option value="Lainnya">Lainnya</option>
             </select>
           </div>
@@ -1019,6 +1023,8 @@
     let recTimestamps = [];
     let recDrawRaf = null;
     let recCustomTimeOffsetMs = null;
+    let recFacingMode = 'environment'; // 'environment' (belakang) | 'user' (depan)
+    let recAspectMode = 'landscape';   // 'landscape' (16:9) | 'portrait' (9:16)
 
     function esc(str) {
       return String(str ?? '')
@@ -1179,6 +1185,7 @@
       if (cat === 'Olahraga') return 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300';
       if (cat === 'Tugas') return 'bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300';
       if (cat === 'Vlog') return 'bg-violet-50 dark:bg-violet-500/15 text-violet-700 dark:text-violet-300';
+      if (cat === 'Lapangan') return 'bg-cyan-50 dark:bg-cyan-500/15 text-cyan-700 dark:text-cyan-300';
       return 'bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300';
     }
 
@@ -1186,6 +1193,7 @@
       if (cat === 'Olahraga') return '#10B981';
       if (cat === 'Tugas') return '#3B82F6';
       if (cat === 'Vlog') return '#8B5CF6';
+      if (cat === 'Lapangan') return '#06B6D4';
       return '#F59E0B';
     }
 
@@ -2225,6 +2233,71 @@
 
     setInterval(updateLiveOverlayText, 1000);
 
+    function toggleRecorderFullscreen() {
+      const wrap = document.getElementById('recViewfinderWrap');
+      if (!wrap) return;
+      if (!document.fullscreenElement) {
+        wrap.requestFullscreen?.().catch(() => toast('Browser menolak fullscreen kamera', 'error'));
+      } else {
+        document.exitFullscreen?.();
+      }
+    }
+
+    function toggleRecAspectRatio() {
+      recAspectMode = recAspectMode === 'landscape' ? 'portrait' : 'landscape';
+      const wrap = document.getElementById('recViewfinderWrap');
+      const lbl = document.getElementById('recRatioLabel');
+      if (lbl) lbl.textContent = recAspectMode === 'landscape' ? '16:9' : '9:16';
+      if (wrap) {
+        if (recAspectMode === 'portrait') {
+          wrap.classList.remove('aspect-video', 'w-full');
+          wrap.classList.add('aspect-[9/16]', 'max-w-[340px]');
+        } else {
+          wrap.classList.remove('aspect-[9/16]', 'max-w-[340px]');
+          wrap.classList.add('aspect-video', 'w-full');
+        }
+      }
+      if (recStream && (!mediaRecorder || mediaRecorder.state === 'inactive')) {
+        restartCameraStream();
+      }
+    }
+
+    function toggleShutterRecording() {
+      if (mediaRecorder && mediaRecorder.state === 'recording') {
+        stopRecording();
+      } else {
+        startRecording();
+      }
+    }
+
+    function setShutterUi(isRec) {
+      const inner = document.getElementById('shutterInner');
+      if (!inner) return;
+      if (isRec) {
+        inner.className = 'w-6 h-6 rounded-md bg-rose-600 transition-all duration-200';
+      } else {
+        inner.className = 'w-11 h-11 rounded-full bg-rose-600 transition-all duration-200';
+      }
+    }
+
+    async function switchCameraFacing() {
+      recFacingMode = recFacingMode === 'environment' ? 'user' : 'environment';
+      const lbl = document.getElementById('recFacingLabel');
+      if (lbl) lbl.textContent = recFacingMode === 'user' ? 'Depan' : 'Belakang';
+      if (mediaRecorder && mediaRecorder.state === 'recording') {
+        return toast('Stop rekaman dulu untuk ganti kamera', 'info');
+      }
+      await restartCameraStream();
+    }
+
+    async function restartCameraStream() {
+      if (recStream) {
+        recStream.getTracks().forEach(t => t.stop());
+        recStream = null;
+      }
+      await initRecorderCamera();
+    }
+
     async function initRecorderCamera() {
       try {
         if (recStream) {
@@ -2233,13 +2306,20 @@
           document.getElementById('recPlaceholder').classList.add('hidden');
           return;
         }
-        recStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+        const videoConstraints = {
+          facingMode: { ideal: recFacingMode },
+          width: { ideal: recAspectMode === 'landscape' ? 1280 : 720 },
+          height: { ideal: recAspectMode === 'landscape' ? 720 : 1280 },
+        };
+        recStream = await navigator.mediaDevices.getUserMedia({ video: videoConstraints, audio: true });
         const prev = document.getElementById('recPreview');
         prev.srcObject = recStream;
+        // Pastikan kamera depan TIDAK mirror (tampilan natural)
+        prev.style.transform = 'none';
         prev.classList.remove('hidden');
         document.getElementById('recPlayback').classList.add('hidden');
         document.getElementById('recPlaceholder').classList.add('hidden');
-        toast('Kamera & mikrofon siap');
+        toast(`Kamera ${recFacingMode === 'user' ? 'Depan (Non-Mirror)' : 'Belakang'} siap`);
       } catch (e) {
         toast('Izin kamera/mikrofon ditolak atau tidak tersedia', 'error');
       }
@@ -2265,46 +2345,42 @@
         const ctx = canvas.getContext('2d');
         const speed = Number(document.getElementById('recSpeedSelect')?.value || 1);
 
-        canvas.width = videoEl.videoWidth || 1280;
-        canvas.height = videoEl.videoHeight || 720;
+        canvas.width = recAspectMode === 'portrait' ? 720 : 1280;
+        canvas.height = recAspectMode === 'portrait' ? 1280 : 720;
 
         const drawFrame = () => {
-          ctx.drawImage(videoEl, 0, 0, canvas.width, canvas.height);
+          ctx.fillStyle = '#000';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-          // Burn-in Timestamp Overlay directly into video frame if enabled (date, time & optional location)
+          const vw = videoEl.videoWidth || canvas.width;
+          const vh = videoEl.videoHeight || canvas.height;
+          const scale = Math.min(canvas.width / vw, canvas.height / vh);
+          const dw = vw * scale;
+          const dh = vh * scale;
+          const dx = (canvas.width - dw) / 2;
+          const dy = (canvas.height - dh) / 2;
+          ctx.drawImage(videoEl, dx, dy, dw, dh);
+
           if (document.getElementById('recShowOverlay')?.checked) {
             const dtText = getActiveOverlayDateTimeStr();
             const locText = getActiveOverlayLocationStr();
-            const padX = Math.round(canvas.width * 0.025);
-            const padY = Math.round(canvas.height * 0.04);
-            const fontSize = Math.max(15, Math.round(canvas.height * 0.03));
-            const locFontSize = Math.max(13, Math.round(fontSize * 0.82));
-
-            ctx.font = `600 ${fontSize}px Inter, system-ui, sans-serif`;
-            const w1 = ctx.measureText(dtText).width;
-            let w2 = 0;
-            if (locText) {
-              ctx.font = `500 ${locFontSize}px Inter, system-ui, sans-serif`;
-              w2 = ctx.measureText(locText).width;
-            }
-            const boxW = Math.max(w1, w2) + 24;
-            const boxH = locText ? (fontSize + locFontSize + 24) : (fontSize + 18);
-            const bx = padX;
-            const by = canvas.height - padY - boxH;
-
+            ctx.font = '600 22px Inter, sans-serif';
+            const textW = Math.max(
+              ctx.measureText(dtText).width,
+              locText ? ctx.measureText(`📍 ${locText}`).width : 0
+            );
+            const padX = 16;
+            const boxH = locText ? 62 : 38;
+            const bx = 24;
+            const by = canvas.height - boxH - 24;
             ctx.fillStyle = 'rgba(0, 0, 0, 0.52)';
-            ctx.beginPath();
-            if (ctx.roundRect) ctx.roundRect(bx, by, boxW, boxH, 8);
-            else ctx.rect(bx, by, boxW, boxH);
-            ctx.fill();
-
+            ctx.fillRect(bx, by, textW + padX * 2, boxH);
             ctx.fillStyle = '#FFFFFF';
-            ctx.font = `600 ${fontSize}px Inter, system-ui, sans-serif`;
-            ctx.fillText(dtText, bx + 12, by + fontSize + 4);
+            ctx.fillText(dtText, bx + padX, by + 26);
             if (locText) {
+              ctx.font = '500 18px Inter, sans-serif';
               ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
-              ctx.font = `500 ${locFontSize}px Inter, system-ui, sans-serif`;
-              ctx.fillText(locText, bx + 12, by + fontSize + locFontSize + 12);
+              ctx.fillText(`📍 ${locText}`, bx + padX, by + 50);
             }
           }
 
@@ -2312,35 +2388,41 @@
         };
         drawFrame();
 
-        // Capture canvas stream + microphone audio
         const canvasStream = canvas.captureStream(30);
         const audioTracks = recStream.getAudioTracks();
-        if (audioTracks.length) canvasStream.addTrack(audioTracks[0]);
+        if (audioTracks.length && speed === 1) {
+          audioTracks.forEach(t => canvasStream.addTrack(t));
+        }
 
-        mediaRecorder = new MediaRecorder(canvasStream);
-        mediaRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) recChunks.push(e.data); };
+        mediaRecorder = new MediaRecorder(canvasStream, { mimeType: 'video/webm' });
+        mediaRecorder.ondataavailable = e => {
+          if (e.data && e.data.size > 0) recChunks.push(e.data);
+        };
         mediaRecorder.onstop = () => {
-          if (recDrawRaf) { cancelAnimationFrame(recDrawRaf); recDrawRaf = null; }
           recBlob = new Blob(recChunks, { type: 'video/webm' });
           const pb = document.getElementById('recPlayback');
           pb.src = URL.createObjectURL(recBlob);
-          pb.playbackRate = speed;
           pb.classList.remove('hidden');
           document.getElementById('recPreview').classList.add('hidden');
           document.getElementById('btnSaveRec').disabled = false;
-          document.getElementById('recOverlayStatus').textContent = 'PREVIEW';
-          document.getElementById('recOverlayDot').className = 'w-2 h-2 rounded-full bg-emerald-400';
-          toast(`Rekaman selesai (${speed}x)! Timestamp sudah tertanam di video.`);
+          document.getElementById('recOverlayDot').className = 'w-2 h-2 rounded-full bg-slate-400';
+          document.getElementById('recOverlayStatus').textContent = 'STANDBY';
+          toast('Rekaman selesai! Siap diputar atau disimpan.');
         };
-        mediaRecorder.start();
+        mediaRecorder.start(200);
+
         document.getElementById('btnStartRec').disabled = true;
         document.getElementById('btnStopRec').disabled = false;
+        setShutterUi(true);
         document.getElementById('recDot').className = 'w-2 h-2 rounded-full bg-rose-500 animate-pulse';
         document.getElementById('recOverlayDot').className = 'w-2 h-2 rounded-full bg-rose-500 animate-pulse';
         document.getElementById('recOverlayStatus').textContent = speed > 1 ? `REC · ${speed}x` : 'REC';
         recTimerId = setInterval(() => {
           recSeconds++;
-          document.getElementById('recTimer').textContent = formatSecMMSS(recSeconds);
+          const ts = formatSecMMSS(recSeconds);
+          document.getElementById('recTimer').textContent = ts;
+          const ovT = document.getElementById('recOverlayTimer');
+          if (ovT) ovT.textContent = ts;
         }, 1000);
         toast(speed > 1 ? `Merekam Timelapse ${speed}x + timestamp...` : 'Merekam + timestamp...');
       } catch (e) {
@@ -2354,6 +2436,7 @@
       if (recDrawRaf) { cancelAnimationFrame(recDrawRaf); recDrawRaf = null; }
       clearInterval(recTimerId);
       recTimerId = null;
+      setShutterUi(false);
       document.getElementById('btnStartRec').disabled = false;
       document.getElementById('btnStopRec').disabled = true;
       document.getElementById('recDot').className = 'w-2 h-2 rounded-full bg-slate-400';
