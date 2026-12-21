@@ -1,0 +1,2663 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hafizh Iman Nauf Holiday Tracker • Pylon'26</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              DEFAULT: '#1E3A5F',
+              light: '#294D7A',
+              dark: '#152A45',
+            },
+            canvas: {
+              light: '#F6F7F9',
+              dark: '#0B0F17',
+            },
+            surface: {
+              light: '#FFFFFF',
+              dark: '#121826',
+            },
+            hairline: {
+              light: '#E5E7EB',
+              dark: '#1E293B',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      color-scheme: light;
+    }
+    html.dark {
+      color-scheme: dark;
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(100, 116, 139, 0.55);
+    }
+    /* Smooth panel fade */
+    .tab-panel {
+      animation: fadeSlide 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Custom crisp checkbox */
+    .task-check {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 6px;
+      border: 1.5px solid #CBD5E1;
+      background: transparent;
+      display: inline-grid;
+      place-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+    html.dark .task-check {
+      border-color: #475569;
+    }
+    .task-check:hover {
+      border-color: #0284C7;
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.12);
+    }
+    .task-check:checked {
+      background-color: #059669;
+      border-color: #059669;
+    }
+    .task-check:checked::before {
+      content: "";
+      width: 10px;
+      height: 10px;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 12 10' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 5.2L4.2 8.4L11 1.6' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-size: contain;
+      background-repeat: no-repeat;
+    }
+    /* Elevated minimalist card polish */
+    .card-soft {
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 16px rgba(15, 23, 42, 0.025);
+    }
+    html.dark .card-soft {
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    }
+    /* Dropzone active */
+    .dropzone-active {
+      border-color: #0284C7 !important;
+      background-color: rgba(2, 132, 199, 0.06) !important;
+    }
+  </style>
+</head>
+<body class="bg-canvas-light dark:bg-canvas-dark text-slate-900 dark:text-slate-100 min-h-screen flex transition-colors duration-200">
+
+  <!-- ===================== DESKTOP SIDEBAR (240px) ===================== -->
+  <aside id="appSidebar" class="hidden lg:flex lg:flex-col w-60 shrink-0 bg-surface-light dark:bg-surface-dark border-r border-hairline-light dark:border-hairline-dark sticky top-0 h-screen z-30">
+    <!-- Brand -->
+    <div class="px-5 pt-5 pb-4 border-b border-hairline-light dark:border-hairline-dark">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-navy text-white flex items-center justify-center shrink-0 shadow-sm">
+          <!-- Minimalist Aviation Wing Icon -->
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="text-sm font-bold text-slate-900 dark:text-white tracking-tight truncate">Hafizh Iman Nauf</div>
+          <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">Holiday Tracker · Pylon'26</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto" aria-label="Navigasi Utama">
+      <button onclick="switchTab('overview')" data-nav="overview" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium transition-all">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span>Beranda</span>
+      </button>
+
+      <button onclick="switchTab('todos')" data-nav="todos" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-[13px] font-medium transition-all">
+        <span class="flex items-center gap-2.5">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span>To-Do &amp; Olahraga</span>
+        </span>
+        <span id="sidebarTodoCount" class="tabular text-[11px] font-semibold px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">0</span>
+      </button>
+
+      <button onclick="switchTab('timeline')" data-nav="timeline" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium transition-all">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <span>Diagram 24 Jam</span>
+      </button>
+
+      <button onclick="switchTab('calendar')" data-nav="calendar" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium transition-all">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        <span>Kalender Schedule</span>
+      </button>
+
+      <div class="pt-3 mt-3 border-t border-hairline-light dark:border-hairline-dark">
+        <p class="px-3 mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Arsip &amp; Alat</p>
+
+        <button onclick="switchTab('links')" data-nav="links" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium transition-all">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          <span>Bank Link &amp; Drive</span>
+        </button>
+
+        <button onclick="switchTab('videos')" data-nav="videos" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-[13px] font-medium transition-all">
+          <span class="flex items-center gap-2.5">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m22 8-6 4 6 4V8z"/></svg>
+            <span>Gudang Video</span>
+          </span>
+          <span id="sidebarVideoCount" class="tabular text-[11px] font-semibold px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">0</span>
+        </button>
+
+        <button onclick="switchTab('recorder')" data-nav="recorder" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium transition-all">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>
+          <span>Recorder</span>
+        </button>
+
+        <button onclick="switchTab('templates')" data-nav="templates" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium transition-all">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span>Template Kirim Tugas</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Bottom Footer Info -->
+    <div class="p-4 border-t border-hairline-light dark:border-hairline-dark space-y-3">
+      <div class="flex items-center justify-between">
+        <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Poltekbang Sby</span>
+        <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-navy/10 dark:bg-sky-500/15 text-navy dark:text-sky-300">D-III TPU</span>
+      </div>
+      <div class="flex items-center justify-between gap-2">
+        <button onclick="syncToFirebase(true)" class="flex-1 text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 transition flex items-center justify-center gap-1.5">
+          <span id="fbStatusDot" class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          <span>Sync Cloud</span>
+        </button>
+        <button onclick="downloadAppHtml()" title="Download file HTML untuk dibuka di Chrome" class="text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-sky-50 dark:bg-sky-500/10 text-sky-700 dark:text-sky-300 hover:bg-sky-100 dark:hover:bg-sky-500/20 transition">
+          Unduh
+        </button>
+      </div>
+      <div class="flex items-center justify-between text-[11px] text-slate-400 dark:text-slate-500">
+        <span id="fbSyncText" class="flex items-center gap-1.5 truncate">
+          Cloud Ready
+        </span>
+        <button onclick="toggleTheme()" class="text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium transition shrink-0">
+          <span id="sidebarThemeLabel">Mode Gelap</span>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ===================== MAIN SHELL ===================== -->
+  <div class="flex-1 flex flex-col min-w-0">
+
+    <!-- Compact Sticky Top Bar -->
+    <header class="sticky top-0 z-20 h-14 bg-surface-light/85 dark:bg-surface-dark/85 backdrop-blur-md border-b border-hairline-light dark:border-hairline-dark px-4 sm:px-6 flex items-center justify-between gap-3">
+      <!-- Left: Mobile Sidebar Toggle / Desktop Page Title -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button onclick="toggleSidebarDrawer()" title="Buka Menu" class="lg:hidden w-8 h-8 rounded-lg border border-hairline-light dark:border-hairline-dark bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 flex items-center justify-center shrink-0">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div class="lg:hidden w-7 h-7 rounded-lg bg-navy text-white flex items-center justify-center shrink-0">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>
+        </div>
+        <h2 id="topbarTitle" class="text-sm sm:text-[15px] font-semibold text-slate-900 dark:text-white truncate">Beranda</h2>
+        <span id="topbarDatePill" class="hidden sm:inline-flex tabular text-xs font-medium text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800/80 px-2.5 py-0.5 rounded-full"></span>
+      </div>
+
+      <!-- Right: Quick Stat + Theme + Primary Add -->
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="topbarStatPill" class="hidden md:inline-flex tabular items-center gap-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200/70 dark:border-emerald-500/20 px-2.5 py-1 rounded-full">
+          0/0 selesai
+        </span>
+
+        <button onclick="syncToFirebase(true)" title="Sinkronisasi Cloud Firebase" class="w-8 h-8 rounded-lg border border-hairline-light dark:border-hairline-dark bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 flex items-center justify-center transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+        </button>
+
+        <button onclick="downloadAppHtml()" title="Download HTML untuk Chrome" class="w-8 h-8 rounded-lg border border-hairline-light dark:border-hairline-dark bg-white dark:bg-slate-900 text-sky-600 dark:text-sky-400 hover:bg-sky-50 dark:hover:bg-sky-500/10 flex items-center justify-center transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        </button>
+
+        <button onclick="toggleTheme()" title="Ganti Tema" class="w-8 h-8 rounded-lg border border-hairline-light dark:border-hairline-dark bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center justify-center transition">
+          <!-- Sun / Moon -->
+          <svg id="iconSun" class="w-4 h-4 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg id="iconMoon" class="w-4 h-4 block dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+
+        <button onclick="openTaskModal()" class="inline-flex items-center gap-1.5 bg-navy hover:bg-navy-light text-white text-xs font-semibold px-3 py-1.5 rounded-lg shadow-sm transition">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          <span>Tambah</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Content Container -->
+    <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-12">
+
+      <!-- ============ 1. OVERVIEW / BERANDA ============ -->
+      <section id="tab-overview" class="tab-panel space-y-6">
+        <!-- Clean Hero Greeting -->
+        <div class="relative overflow-hidden rounded-2xl border border-hairline-light dark:border-hairline-dark bg-gradient-to-br from-white via-white to-sky-50/70 dark:from-surface-dark dark:via-surface-dark dark:to-navy/30 p-5 sm:p-6 card-soft flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div class="relative z-10">
+            <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-navy dark:text-sky-300 bg-navy/5 dark:bg-sky-500/15 border border-navy/10 dark:border-sky-400/20 px-2.5 py-0.5 rounded-full">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              Politeknik Penerbangan Surabaya · D-III TPU
+            </span>
+            <h1 class="text-2xl sm:text-[28px] font-bold tracking-tight text-slate-900 dark:text-white mt-2.5">
+              Hafizh Iman Nauf <span class="text-slate-400 dark:text-slate-500 font-medium">· Pylon'26</span>
+            </h1>
+            <p id="overviewGreetingSub" class="text-sm text-slate-500 dark:text-slate-400 mt-1"></p>
+          </div>
+          <div class="relative z-10 flex items-center gap-2 shrink-0">
+            <button onclick="addDailyWorkoutPackage()" class="text-xs font-semibold px-3 py-2 rounded-xl border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50/80 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 transition">+ Paket Olahraga</button>
+            <button onclick="switchTab('todos')" class="text-xs font-semibold px-3.5 py-2 rounded-xl bg-navy hover:bg-navy-light text-white shadow-sm transition flex items-center gap-1.5">
+              Kelola Hari Ini
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- 3 Minimalist KPI Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- KPI 1 -->
+          <div class="bg-surface-light dark:bg-surface-dark border border-hairline-light dark:border-hairline-dark rounded-2xl p-5 card-soft flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Progress To-Do Hari Ini</span>
+              <span id="kpiPercentBadge" class="tabular text-xs font-semibold text-sky-700 dark:text-sky-300 bg-sky-50 dark:bg-sky-500/10 px-2 py-0.5 rounded-full">0%</span>
+            </div>
+            <div class="mt-4">
+              <div id="kpiTodoRatio" class="tabular text-2xl font-bold text-slate-900 dark:text-white">0 / 0</div>
+              <div class="w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 mt-3 overflow-hidden">
+                <div id="kpiTodoBar" class="h-full bg-sky-600 rounded-full transition-all duration-500" style="width:0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- KPI 2 -->
+          <div class="bg-surface-light dark:bg-surface-dark border border-hairline-light dark:border-hairline-dark rounded-2xl p-5 card-soft flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Terjadwal vs Waktu Kosong</span>
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            </div>
+            <div class="mt-4">
+              <div class="flex items-baseline gap-2">
+                <span id="kpiBusyTime" class="tabular text-2xl font-bold text-slate-900 dark:text-white">0j</span>
+                <span id="kpiFreeTime" class="tabular text-xs font-medium text-emerald-600 dark:text-emerald-400">· 24j kosong</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 mt-3 overflow-hidden">
+                <div id="kpiBusyBar" class="h-full bg-navy dark:bg-sky-500 rounded-full transition-all duration-500" style="width:0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- KPI 3 -->
+          <div onclick="switchTab('videos')" class="cursor-pointer bg-surface-light dark:bg-surface-dark border border-hairline-light dark:border-hairline-dark hover:border-sky-300 dark:hover:border-sky-500/40 rounded-2xl p-5 card-soft flex flex-col justify-between transition">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Status Upload Video &amp; Link</span>
+              <svg class="w-4 h-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 17 17 7M8 7h9v9"/></svg>
+            </div>
+            <div class="mt-4">
+              <div id="kpiUploadStat" class="tabular text-2xl font-bold text-slate-900 dark:text-white">0 Video</div>
+              <p id="kpiLinkSub" class="text-xs text-slate-500 dark:text-slate-400 mt-2">0 link tersimpan di Bank Drive</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Compact 24-Hour Timeline Preview -->
+        <div class="bg-surface-light dark:bg-surface-dark border border-hairline-light dark:border-hairline-dark rounded-2xl p-5 card-soft">
+          <div class="flex items-center justify-between gap-3 mb-4">
+            <div>
+              <h3 class="text-sm font-semibold text-slate-900 dark:text-white">Preview Jam 24H</h3>
+              <p id="overviewTimelineLabel" class="tabular text-xs text-slate-500 dark:text-slate-400 mt-0.5"></p>
+            </div>
+            <button onclick="switchTab('timeline')" class="text-xs font-semibold text-sky-600 dark:text-sky-400 hover:underline shrink-0">Buka Jam 24H &rarr;</button>
+          </div>
+          <div class="flex flex-col sm:flex-row items-center gap-6">
+            <div id="overviewClockContainer" class="w-44 h-44 shrink-0 flex items-center justify-center"></div>
+            <div class="flex-1 w-full space-y-3">
+              <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                Visualisasi lingkaran 24 jam (<strong class="text-slate-700 dark:text-slate-200">00:00</strong> di atas, <strong class="text-slate-700 dark:text-slate-200">06:00</strong> di kanan, <strong class="text-slate-700 dark:text-slate-200">12:00</strong> di bawah, <strong class="text-slate-700 dark:text-slate-200">18:00</strong> di kiri). Klik <strong>Buka Jam 24H</strong> untuk melihat detail &amp; mengisi slot waktu kosong.
+              </p>
+              <div class="flex flex-wrap items-center gap-4 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>Olahraga</span>
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>Tugas</span>
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-violet-500"></span>Vlog</span>
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>Lainnya</span>
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full border border-dashed border-slate-400"></span>Waktu Kosong</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Agenda List -->
+        <div class="bg-surface-light dark:bg-surface-dark border border-hairline-light dark:border-hairline-dark rounded-2xl card-soft overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-hairline-light dark:border-hairline-dark flex items-center justify-between">
+            <h3 class="text-sm font-semibold text-slate-900 dark:text-white">Agenda Hari Ini</h3>
+            <button onclick="switchTab('todos')" class="text-xs font-semibold text-sky-600 dark:text-sky-400 hover:underline">Lihat semua &rarr;</button>
+          </div>
+          <div id="overviewQuickList" class="divide-y divide-hairline-light dark:divide-hairline-dark"></div>
+        </div>
+      </section>
+
+      <!-- ============ 2. TO-DO & OLAHRAGA ============ -->
+      <section id="tab-todos" class="tab-panel hidden space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <button onclick="shiftDate(-1)" class="w-8 h-8 rounded-lg border border-hairline-light dark:border-hairline-dark bg-surface-light dark:bg-surface-dark hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center justify-center text-sm">&lsaquo;</button>
+            <input type="date" id="todoDateInput" class="tabular text-xs font-semibold rounded-lg border border-hairline-light dark:border-hairline-dark bg-surface-light dark:bg-surface-dark px-3 py-1.5" />
+            <button onclick="shiftDate(1)" class="w-8 h-8 rounded-lg border border-hairline-light dark:border-hairline-dark bg-surface-light dark:bg-surface-dark hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center justify-center text-sm">&rsaquo;</button>
+            <button onclick="goToday()" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Hari Ini</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="addDailyWorkoutPackage()" class="text-xs font-semibold px-3 py-2 rounded-lg border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 transition">+ Paket Olahraga</button>
+            <button onclick="openTaskModal()" class="text-xs font-semibold px-3.5 py-2 rounded-lg bg-navy hover:bg-navy-light text-white transition">+ Tambah Agenda</button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="setTodoFilter('Semua')" data-filter="Semua" class="todo-pill px-3 py-1.5 rounded-full text-xs font-semibold transition">Semua</button>
+            <button onclick="setTodoFilter('Olahraga')" data-filter="Olahraga" class="todo-pill px-3 py-1.5 rounded-full text-xs font-semibold transition">Olahraga</button>
+            <button onclick="setTodoFilter('Tugas')" data-filter="Tugas" class="todo-pill px-3 py-1.5 rounded-full text-xs font-semibold transition">Tugas</button>
+            <button onclick="setTodoFilter('Vlog')" data-filter="Vlog" class="todo-pill px-3 py-1.5 rounded-full text-xs font-semibold transition">Vlog</button>
+            <button onclick="setTodoFilter('Lainnya')" data-filter="Lainnya" class="todo-pill px-3 py-1.5 rounded-full text-xs font-semibold transition">Lainnya</button>
+          </div>
+          <span id="todoSummaryText" class="tabular text-xs font-medium text-slate-500 dark:text-slate-400">0 dari 0 selesai</span>
+        </div>
+
+        <div id="todoListContainer" class="bg-surface-light dark:bg-surface-dark border border-hairline-light dark:border-hairline-dark rounded-2xl divide-y divide-hairline-light dark:divide-hairline-dark overflow-hidden"></div>
+      </section>
+
+      <!-- ============ 3. DIAGRAM 24 JAM (RADIAL CLOCK) ============ -->
+      <section id="tab-timeline" class="tab-panel hidden space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 id="tlDateHeading" class="text-base font-bold text-slate-900 dark:text-white"></h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 tabular">
+              Terjadwal: <strong id="tlBusyTotal" class="text-slate-900 dark:text-white">0j</strong> ·
+              Kosong: <strong id="tlFreeTotal" class="text-emerald-600 dark:text-emerald-400">24j</strong> ·
+              Flexible: <strong id="tlFlexTotal" class="text-amber-600 dark:text-amber-400">0</strong>
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="shiftDate(-1)" class="w-8 h-8 rounded-lg border border-hairline-light dark:border-hairline-dark bg-surface-light dark:bg-surface-dark flex items-center justify-center">&lsaquo;</button>
+            <button onclick="goToday()" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800">Hari Ini</button>
+            <button onclick="shiftDate(1)" class="w-8 h-8 rounded-lg border border-hairline-light dark:border-hairline-dark bg-surface-light dark:bg-surface-dark flex items-center justify-center">&rsaquo;</button>
+          </div>
+        </div>
+
+        <!-- Circular 24h Clock Diagram -->
+        <div class="bg-surface-light dark:bg-surface-dark border border-hairline-light dark:border-hairline-dark rounded-2xl p-5 sm:p-6">
+          <div class="flex flex-col lg:flex-row items-center gap-8">
+            <div class="w-full max-w-[340px] aspect-square shrink-0 mx-auto relative">
+              <svg id="radialClockSvg" viewBox="0 0 360 360" class="w-full h-full select-none overflow-visible"></svg>
+            </div>
+            <div class="flex-1 w-full space-y-5">
+              <div>
+                <h4 class="text-sm font-semibold text-slate-900 dark:text-white">Peta Aktivitas Harian (Radial 24H)</h4>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Arahkan kursor atau klik segmen warna untuk melihat detail jadwal. Klik area kosong putus-putus untuk langsung menambah tugas.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-3 text-xs font-medium text-slate-600 dark:text-slate-300">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>Olahraga</span>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-50 dark:bg-blue-500/10 text-blue-700 dark:text-blue-300"><span class="w-2 h-2 rounded-full bg-blue-500"></span>Tugas</span>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-violet-50 dark:bg-violet-500/10 text-violet-700 dark:text-violet-300"><span class="w-2 h-2 rounded-full bg-violet-500"></span>Vlog</span>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300"><span class="w-2 h-2 rounded-full bg-amber-500"></span>Lainnya</span>
+              </div>
+              <div id="tlInspector" class="hidden rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-hairline-light dark:border-hairline-dark px-4 py-3.5 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2">
+                    <span id="tlInspDot" class="w-2.5 h-2.5 rounded-full shrink-0"></span>
+                    <p id="tlInspTitle" class="text-sm font-semibold text-slate-900 dark:text-white truncate"></p>
+                  </div>
+                  <p id="tlInspMeta" class="tabular text-xs text-slate-500 dark:text-slate-400 mt-1"></p>
+                </div>
+                <button id="tlInspEditBtn" class="shrink-0 text-xs font-semibold text-sky-600 dark:text-sky-400 bg-sky-50 dark:bg-sky-500/10 px-3 py-1.5 rounded-lg hover:bg-sky-100 dark:hover:bg-sky-500/20 transition">Edit</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Free Time Windows & Flexible Queue -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-7 bg-surface-light dark:bg-surface-dark border border-hairline-light dark:border-hairline-dark rounded-2xl overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-hairline-light dark:border-hairline-dark flex items-center justify-between">
+              <h4 class="text-sm font-semibold text-slate-900 dark:text-white">Jendela Waktu Kosong</h4>
+              <span class="text-[11px] font-medium text-emerald-600 dark:text-emerald-400">Klik slot untuk mengisi jadwal</span>
+            </div>
+            <div id="tlFreeWindowsList" class="divide-y divide-hairline-light dark:divide-hairline-dark"></div>
+          </div>
+          <div class="lg:col-span-5 bg-surface-light dark:bg-surface-dark border border-hairline-light dark:border-hairline-dark rounded-2xl overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-hairline-light dark:border-hairline-dark flex items-center justify-between">
+              <h4 class="text-sm font-semibold text-slate-900 dark:text-white">Tugas Flexible</h4>
+              <span class="text-[11px] font-medium text-amber-600 dark:text-amber-400">Belum punya jam tetap</span>
+            </div>
+            <div id="tlFlexibleList" class="divide-y divide-hairline-light dark:divide-hairline-dark"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 4. KALENDER SCHEDULE ============ -->
+      <section id="tab-calendar" class="tab-panel hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <div class="lg:col-span-8 bg-surface-light dark:bg-surface-dark border border-hairline-light dark:border-hairline-dark rounded-2xl p-5">
+            <div class="flex items-center justify-between mb-5">
+              <h3 id="calMonthTitle" class="text-base font-bold text-slate-900 dark:text-white"></h3>
+              <div class="flex items-center gap-1.5">
+                <button onclick="shiftCalendarMonth(-1)" class="w-8 h-8 rounded-lg border border-hairline-light dark:border-hairline-dark hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center justify-center">&lsaquo;</button>
+                <button onclick="goToday()" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800">Hari Ini</button>
+                <button onclick="shiftCalendarMonth(1)" class="w-8 h-8 rounded-lg border border-hairline-light dark:border-hairline-dark hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center justify-center">&rsaquo;</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-7 gap-1.5 text-center text-[11px] font-semibold text-slate-400 mb-2">
+              <span>Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span>
+            </div>
+            <div id="calGrid" class="grid grid-cols-7 gap-1.5"></div>
+          </div>
+
+          <div class="lg:col-span-4 bg-surface-light dark:bg-surface-dark border border-hairline-light dark:border-hairline-dark rounded-2xl overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-hairline-light dark:border-hairline-dark flex items-center justify-between">
+              <h4 id="calSelectedLabel" class="text-sm font-semibold text-slate-900 dark:text-white"></h4>
+              <button onclick="openTaskModal(currentDate)" class="text-xs font-semibold text-sky-600 dark:text-sky-400 hover:underline">+ Tambah</button>
+            </div>
+            <div id="calSelectedList" class="divide-y divide-hairline-light dark:divide-hairline-dark"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 5. BANK LINK & DRIVE ============ -->
+      <section id="tab-links" class="tab-panel hidden space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="relative flex-1 max-w-md">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="text" id="linkSearch" oninput="renderLinks()" placeholder="Cari link Drive, Classroom, atau Form..." class="w-full text-xs rounded-xl border border-hairline-light dark:border-hairline-dark bg-surface-light dark:bg-surface-dark pl-9 pr-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
+          <button onclick="openLinkModal()" class="inline-flex items-center gap-1.5 bg-navy hover:bg-navy-light text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition shrink-0">+ Simpan Link Baru</button>
+        </div>
+
+        <div class="flex flex-wrap gap-1.5">
+          <button onclick="setLinkFilter('Semua')" data-lfilter="Semua" class="link-pill px-3 py-1.5 rounded-full text-xs font-semibold transition">Semua</button>
+          <button onclick="setLinkFilter('Google Drive')" data-lfilter="Google Drive" class="link-pill px-3 py-1.5 rounded-full text-xs font-semibold transition">Google Drive</button>
+          <button onclick="setLinkFilter('Upload Form')" data-lfilter="Upload Form" class="link-pill px-3 py-1.5 rounded-full text-xs font-semibold transition">Upload Form</button>
+          <button onclick="setLinkFilter('YouTube/Vlog')" data-lfilter="YouTube/Vlog" class="link-pill px-3 py-1.5 rounded-full text-xs font-semibold transition">YouTube/Vlog</button>
+          <button onclick="setLinkFilter('LMS/Classroom')" data-lfilter="LMS/Classroom" class="link-pill px-3 py-1.5 rounded-full text-xs font-semibold transition">LMS/Classroom</button>
+          <button onclick="setLinkFilter('Referensi')" data-lfilter="Referensi" class="link-pill px-3 py-1.5 rounded-full text-xs font-semibold transition">Referensi</button>
+        </div>
+
+        <div id="linksContainer" class="bg-surface-light dark:bg-surface-dark border border-hairline-light dark:border-hairline-dark rounded-2xl divide-y divide-hairline-light dark:divide-hairline-dark overflow-hidden card-soft"></div>
+
+        <!-- Upload File Bank Drive (PDF, DOCX, dll.) -->
+        <div class="bg-surface-light dark:bg-surface-dark border border-hairline-light dark:border-hairline-dark rounded-2xl p-5 card-soft space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h4 class="text-sm font-semibold text-slate-900 dark:text-white">File Bank Drive (PDF &amp; Dokumen)</h4>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Simpan PDF, DOCX, PPTX, XLSX, gambar, atau ZIP langsung secara lokal di browser.</p>
+            </div>
+            <label class="cursor-pointer inline-flex items-center gap-1.5 bg-navy hover:bg-navy-light text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition shrink-0">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <span>Upload File</span>
+              <input type="file" id="driveFileInput" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.zip,.rar,image/*" class="hidden" onchange="handleDriveFileUpload(this.files[0]); this.value='';" />
+            </label>
+          </div>
+          <div id="driveFilesList" class="divide-y divide-hairline-light dark:divide-hairline-dark"></div>
+        </div>
+      </section>
+
+      <!-- ============ 6. GUDANG VIDEO (INDEXEDDB) ============ -->
+      <section id="tab-videos" class="tab-panel hidden space-y-5">
+        <!-- Folder Explorer Bar -->
+        <div class="bg-surface-light dark:bg-surface-dark border border-hairline-light dark:border-hairline-dark rounded-2xl p-4 card-soft space-y-3.5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-semibold text-slate-900 dark:text-white">Gudang Video Explorer</h3>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Klik folder untuk membuka, atau buat sub-folder di dalam folder yang sedang aktif.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <input type="text" id="newFolderName" placeholder="Nama folder / sub-folder..." class="text-xs rounded-lg border border-hairline-light dark:border-hairline-dark bg-slate-50 dark:bg-slate-900 px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+              <button type="button" onclick="createVideoFolder()" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-navy hover:bg-navy-light text-white transition shrink-0">+ Add Folder</button>
+            </div>
+          </div>
+          <!-- Breadcrumb Navigation -->
+          <div id="videoBreadcrumb" class="flex flex-wrap items-center gap-1 text-xs font-medium text-slate-500 dark:text-slate-400 pt-1 border-t border-hairline-light dark:border-hairline-dark"></div>
+          <!-- Visual Sub-folder Grid -->
+          <div id="videoSubfoldersGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+        </div>
+
+        <div id="videoDropzone" class="cursor-pointer border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-sky-400 dark:hover:border-sky-500 rounded-2xl p-8 text-center bg-surface-light dark:bg-surface-dark transition">
+          <input type="file" id="videoFileInput" accept="video/*" class="hidden" />
+          <div class="w-11 h-11 rounded-2xl bg-sky-50 dark:bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center mx-auto mb-3">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          </div>
+          <p class="text-sm font-semibold text-slate-900 dark:text-white">Klik atau drag &amp; drop file video ke sini</p>
+          <p id="videoDropTargetLabel" class="text-xs text-slate-500 dark:text-slate-400 mt-1">Tersimpan secara lokal di browser (IndexedDB), aman walau offline.</p>
+        </div>
+
+        <div id="videoGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- ============ 6B. RECORDER & EDITABLE TIMESTAMPS ============ -->
+      <section id="tab-recorder" class="tab-panel hidden space-y-5">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <div class="lg:col-span-7 bg-surface-light dark:bg-surface-dark border border-hairline-light dark:border-hairline-dark rounded-2xl p-5 card-soft space-y-4">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span id="recDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+                <h3 class="text-sm font-semibold text-slate-900 dark:text-white">Kamera &amp; Perekam Video</h3>
+              </div>
+              <span id="recTimer" class="tabular text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">00:00</span>
+            </div>
+            <div class="aspect-video rounded-xl bg-slate-950 overflow-hidden relative flex items-center justify-center shadow-inner ring-1 ring-slate-800">
+              <video id="recPreview" autoplay muted playsinline class="w-full h-full object-contain"></video>
+              <video id="recPlayback" controls class="w-full h-full object-contain hidden"></video>
+              <canvas id="recTimelapseCanvas" class="hidden"></canvas>
+
+              <!-- Viewfinder Corner Guides -->
+              <div class="pointer-events-none absolute inset-3">
+                <span class="absolute top-0 left-0 w-4 h-4 border-t-2 border-l-2 border-white/50 rounded-tl-sm"></span>
+                <span class="absolute top-0 right-0 w-4 h-4 border-t-2 border-r-2 border-white/50 rounded-tr-sm"></span>
+                <span class="absolute bottom-0 left-0 w-4 h-4 border-b-2 border-l-2 border-white/50 rounded-bl-sm"></span>
+                <span class="absolute bottom-0 right-0 w-4 h-4 border-b-2 border-r-2 border-white/50 rounded-br-sm"></span>
+              </div>
+
+              <!-- Live Top Overlay: REC / Mode Badge -->
+              <div id="recOverlayTop" class="pointer-events-none absolute top-3.5 left-4 right-4 flex items-center justify-between text-[11px] font-semibold text-white/95 drop-shadow">
+                <span class="inline-flex items-center gap-1.5 bg-black/45 backdrop-blur-sm px-2.5 py-1 rounded-full">
+                  <span id="recOverlayDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+                  <span id="recOverlayStatus">STANDBY</span>
+                </span>
+                <span id="recOverlaySpeed" class="bg-black/45 backdrop-blur-sm px-2.5 py-1 rounded-full tabular">1x Normal</span>
+              </div>
+
+              <!-- Live Bottom Overlay: Editable Date & Clock Timestamp -->
+              <div id="recClockOverlay" class="pointer-events-none absolute bottom-3.5 left-4 right-4 flex items-end justify-between text-white drop-shadow">
+                <div class="bg-black/45 backdrop-blur-sm px-3 py-1.5 rounded-lg space-y-0.5">
+                  <div id="recOverlayDateTime" class="tabular text-xs font-semibold tracking-wide">--/--/---- · --:--:--</div>
+                  <div id="recOverlayLocation" class="hidden text-[11px] font-medium text-white/90 tracking-wide"></div>
+                </div>
+              </div>
+
+              <div id="recPlaceholder" class="absolute inset-0 flex flex-col items-center justify-center text-slate-400 gap-2 pointer-events-none">
+                <svg class="w-8 h-8 opacity-60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m22 8-6 4 6 4V8z"/></svg>
+                <span class="text-xs">Klik <strong>Buka Kamera</strong> atau <strong>Mulai Rekam</strong></span>
+              </div>
+            </div>
+
+            <!-- Controls Row: Timelapse & Editable Date/Time Overlay -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 bg-slate-50 dark:bg-slate-900/60 border border-hairline-light dark:border-hairline-dark rounded-xl p-3">
+              <div>
+                <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Mode Kecepatan</label>
+                <select id="recSpeedSelect" onchange="updateRecSpeedLabel()" class="w-full text-xs font-medium rounded-lg border border-hairline-light dark:border-hairline-dark bg-white dark:bg-slate-950 px-2.5 py-1.5">
+                  <option value="1">1x Normal</option>
+                  <option value="2">2x Cepat</option>
+                  <option value="5">5x Timelapse</option>
+                  <option value="10">10x Timelapse</option>
+                  <option value="20">20x Timelapse</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Tanggal &amp; Jam Custom</label>
+                <input type="datetime-local" id="recCustomDateTime" oninput="onCustomDateTimeChange()" class="w-full tabular text-xs rounded-lg border border-hairline-light dark:border-hairline-dark bg-white dark:bg-slate-950 px-2.5 py-1.5" />
+              </div>
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">Lokasi</label>
+                  <button type="button" onclick="fetchAutoLocation()" class="text-[10px] font-semibold text-sky-600 dark:text-sky-400 hover:underline">Auto GPS</button>
+                </div>
+                <input type="text" id="recLocationInput" oninput="updateLiveOverlayText()" placeholder="Auto / Ketik lokasi..." class="w-full text-xs rounded-lg border border-hairline-light dark:border-hairline-dark bg-white dark:bg-slate-950 px-2.5 py-1.5" />
+              </div>
+              <div class="flex flex-col justify-between">
+                <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Overlay Timestamp</label>
+                <div class="flex items-center justify-between gap-2 h-[30px]">
+                  <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-300 cursor-pointer">
+                    <input type="checkbox" id="recShowOverlay" checked onchange="toggleRecOverlay()" class="rounded accent-sky-600" />
+                    <span>Tampilkan</span>
+                  </label>
+                  <button type="button" onclick="resetCustomDateTime()" class="text-[11px] font-semibold text-sky-600 dark:text-sky-400 hover:underline">Reset Now</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="initRecorderCamera()" id="btnOpenCam" class="text-xs font-semibold px-3 py-2 rounded-xl border border-hairline-light dark:border-hairline-dark hover:bg-slate-50 dark:hover:bg-slate-800 transition">Buka Kamera</button>
+              <button type="button" onclick="startRecording()" id="btnStartRec" class="text-xs font-semibold px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white transition">Mulai Rekam</button>
+              <button type="button" onclick="stopRecording()" id="btnStopRec" disabled class="text-xs font-semibold px-4 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 disabled:opacity-40 transition">Stop</button>
+              <button type="button" onclick="addLiveTimestamp()" id="btnMarkTs" class="text-xs font-semibold px-3.5 py-2 rounded-xl bg-sky-50 dark:bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-500/30 hover:bg-sky-100 dark:hover:bg-sky-500/20 transition">+ Tambah Timestamp</button>
+            </div>
+
+            <!-- Save Form -->
+            <div class="pt-4 border-t border-hairline-light dark:border-hairline-dark space-y-3">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label class="block text-[11px] font-medium text-slate-500 mb-1">Nama Rekaman</label>
+                  <input type="text" id="recTitle" placeholder="Contoh: Vlog Latihan Pagi" class="w-full text-xs rounded-lg border border-hairline-light dark:border-hairline-dark bg-slate-50 dark:bg-slate-900 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-slate-500 mb-1">Folder Tujuan (Auto Tanggal)</label>
+                  <input type="text" id="recFolder" placeholder="2026-12-21" class="w-full tabular text-xs rounded-lg border border-hairline-light dark:border-hairline-dark bg-slate-50 dark:bg-slate-900 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-slate-500 mb-1">Link Drive Opsional (jika masuk Bank)</label>
+                  <input type="url" id="recDriveUrl" placeholder="https://drive.google.com/..." class="w-full text-xs rounded-lg border border-hairline-light dark:border-hairline-dark bg-slate-50 dark:bg-slate-900 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-300 cursor-pointer">
+                  <input type="checkbox" id="recSaveToBank" class="rounded accent-sky-600" />
+                  <span>Sekalian simpan ke Bank Link &amp; Drive</span>
+                </label>
+                <button type="button" onclick="saveRecordingToVault()" id="btnSaveRec" disabled class="text-xs font-semibold px-4 py-2 rounded-xl bg-navy hover:bg-navy-light text-white disabled:opacity-40 transition">Simpan ke Gudang Video</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Timestamp List (Editable) -->
+          <div class="lg:col-span-5 bg-surface-light dark:bg-surface-dark border border-hairline-light dark:border-hairline-dark rounded-2xl card-soft overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-hairline-light dark:border-hairline-dark flex items-center justify-between gap-2">
+              <h4 class="text-sm font-semibold text-slate-900 dark:text-white">Daftar Timestamp</h4>
+              <button type="button" onclick="copyTimestampsText()" class="text-xs font-semibold text-sky-600 dark:text-sky-400 hover:underline">Salin Teks</button>
+            </div>
+            <div class="p-4 border-b border-hairline-light dark:border-hairline-dark flex items-center gap-2">
+              <input type="text" id="manualTsTime" value="00:00" placeholder="mm:ss" class="w-16 tabular text-xs rounded-lg border border-hairline-light dark:border-hairline-dark bg-slate-50 dark:bg-slate-900 px-2 py-1.5" />
+              <input type="text" id="manualTsDateTime" placeholder="tgl/jam..." class="w-28 tabular text-xs rounded-lg border border-hairline-light dark:border-hairline-dark bg-slate-50 dark:bg-slate-900 px-2 py-1.5" />
+              <input type="text" id="manualTsLabel" placeholder="Label momen..." class="flex-1 text-xs rounded-lg border border-hairline-light dark:border-hairline-dark bg-slate-50 dark:bg-slate-900 px-2.5 py-1.5" />
+              <button type="button" onclick="addManualTimestamp()" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-navy hover:text-white transition">Tambah</button>
+            </div>
+            <div id="recTimestampList" class="divide-y divide-hairline-light dark:divide-hairline-dark max-h-[380px] overflow-y-auto"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 7. TEMPLATE KIRIM TUGAS ============ -->
+      <section id="tab-templates" class="tab-panel hidden space-y-5">
+        <!-- Profile & Variables Bar -->
+        <div class="bg-surface-light dark:bg-surface-dark border border-hairline-light dark:border-hairline-dark rounded-2xl p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-semibold text-slate-900 dark:text-white">Variabel Otomatis Pengirim</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Perubahan langsung mengisi seluruh template di bawah.</p>
+            </div>
+            <button onclick="openTemplateModal()" class="self-start sm:self-auto inline-flex items-center gap-1.5 bg-navy hover:bg-navy-light text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition">+ Template Baru</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <div>
+              <label class="block text-[11px] font-medium text-slate-500 mb-1">Nama</label>
+              <input type="text" id="varNama" oninput="saveProfileVars(); renderTemplates();" class="w-full text-xs rounded-lg border border-hairline-light dark:border-hairline-dark bg-slate-50 dark:bg-slate-900 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-slate-500 mb-1">NIT / NIM</label>
+              <input type="text" id="varNit" oninput="saveProfileVars(); renderTemplates();" class="w-full tabular text-xs rounded-lg border border-hairline-light dark:border-hairline-dark bg-slate-50 dark:bg-slate-900 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-slate-500 mb-1">Kelas / Angkatan</label>
+              <input type="text" id="varKelas" oninput="saveProfileVars(); renderTemplates();" class="w-full text-xs rounded-lg border border-hairline-light dark:border-hairline-dark bg-slate-50 dark:bg-slate-900 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-slate-500 mb-1">Judul Tugas</label>
+              <input type="text" id="varJudul" oninput="saveProfileVars(); renderTemplates();" class="w-full text-xs rounded-lg border border-hairline-light dark:border-hairline-dark bg-slate-50 dark:bg-slate-900 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-slate-500 mb-1">Link Drive / Upload</label>
+              <input type="text" id="varLink" oninput="saveProfileVars(); renderTemplates();" class="w-full text-xs rounded-lg border border-hairline-light dark:border-hairline-dark bg-slate-50 dark:bg-slate-900 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Templates Grid -->
+        <div id="templatesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ===================== MOBILE LEFT SIDEBAR DRAWER ===================== -->
+  <div id="mobileSidebarBackdrop" class="lg:hidden fixed inset-0 z-40 hidden bg-slate-900/45 backdrop-blur-xs" onclick="toggleSidebarDrawer(false)">
+    <aside class="w-64 max-w-[82vw] h-full bg-surface-light dark:bg-surface-dark border-r border-hairline-light dark:border-hairline-dark flex flex-col shadow-2xl" onclick="event.stopPropagation()">
+      <div class="px-5 py-4 border-b border-hairline-light dark:border-hairline-dark flex items-center justify-between">
+        <div>
+          <div class="text-sm font-bold text-slate-900 dark:text-white">Hafizh Iman Nauf</div>
+          <div class="text-[11px] text-slate-500 dark:text-slate-400">Holiday Tracker · Pylon'26</div>
+        </div>
+        <button onclick="toggleSidebarDrawer(false)" class="text-slate-400 hover:text-slate-700 dark:hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+        <button onclick="switchTab('overview'); toggleSidebarDrawer(false)" data-nav="overview" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-[13px] font-medium transition-all">Beranda</button>
+        <button onclick="switchTab('todos'); toggleSidebarDrawer(false)" data-nav="todos" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-[13px] font-medium transition-all">To-Do &amp; Olahraga</button>
+        <button onclick="switchTab('timeline'); toggleSidebarDrawer(false)" data-nav="timeline" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-[13px] font-medium transition-all">Diagram 24 Jam</button>
+        <button onclick="switchTab('calendar'); toggleSidebarDrawer(false)" data-nav="calendar" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-[13px] font-medium transition-all">Kalender Schedule</button>
+        <div class="pt-3 mt-3 border-t border-hairline-light dark:border-hairline-dark space-y-1">
+          <button onclick="switchTab('links'); toggleSidebarDrawer(false)" data-nav="links" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-[13px] font-medium transition-all">Bank Link &amp; Drive</button>
+          <button onclick="switchTab('videos'); toggleSidebarDrawer(false)" data-nav="videos" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-[13px] font-medium transition-all">Gudang Video</button>
+          <button onclick="switchTab('recorder'); toggleSidebarDrawer(false)" data-nav="recorder" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-[13px] font-medium transition-all">Recorder</button>
+          <button onclick="switchTab('templates'); toggleSidebarDrawer(false)" data-nav="templates" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-[13px] font-medium transition-all">Template Kirim Tugas</button>
+        </div>
+      </nav>
+    </aside>
+  </div>
+
+  <!-- ===================== MODAL: TASK ADD / EDIT ===================== -->
+  <div id="taskModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
+    <div class="bg-surface-light dark:bg-surface-dark border border-hairline-light dark:border-hairline-dark rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-hairline-light dark:border-hairline-dark flex items-center justify-between">
+        <h3 id="taskModalTitle" class="text-sm font-bold text-slate-900 dark:text-white">Tambah Tugas / Olahraga</h3>
+        <button onclick="closeModal('taskModal')" class="text-slate-400 hover:text-slate-700 dark:hover:text-white text-lg leading-none">&times;</button>
+      </div>
+      <form id="taskForm" class="p-5 space-y-4">
+        <input type="hidden" id="taskEditId" />
+        <div>
+          <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Judul *</label>
+          <input type="text" id="taskTitle" required placeholder="Contoh: Sit-Up Pagi / Laporan Praktikum" class="w-full text-sm rounded-xl border border-hairline-light dark:border-hairline-dark bg-slate-50 dark:bg-slate-900 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Tanggal *</label>
+            <input type="date" id="taskDate" required class="w-full tabular text-sm rounded-xl border border-hairline-light dark:border-hairline-dark bg-slate-50 dark:bg-slate-900 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Kategori</label>
+            <select id="taskCategory" class="w-full text-sm rounded-xl border border-hairline-light dark:border-hairline-dark bg-slate-50 dark:bg-slate-900 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500">
+              <option value="Olahraga">Olahraga</option>
+              <option value="Tugas">Tugas</option>
+              <option value="Vlog">Vlog</option>
+              <option value="Lainnya">Lainnya</option>
+            </select>
+          </div>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-hairline-light dark:border-hairline-dark space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-700 dark:text-slate-200">Waktu &amp; Durasi</span>
+            <label class="inline-flex items-center gap-2 text-xs font-medium text-amber-600 dark:text-amber-400 cursor-pointer">
+              <input type="checkbox" id="taskFlexible" onchange="document.getElementById('taskStartTime').disabled = this.checked" class="rounded accent-amber-500" />
+              <span>Flexible</span>
+            </label>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] text-slate-500 mb-1">Jam Mulai</label>
+              <input type="time" id="taskStartTime" value="06:00" class="w-full tabular text-sm rounded-lg border border-hairline-light dark:border-hairline-dark bg-white dark:bg-slate-950 px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-sky-500 disabled:opacity-40" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-500 mb-1">Durasi (menit)</label>
+              <input type="number" id="taskDuration" min="5" max="720" step="5" value="30" class="w-full tabular text-sm rounded-lg border border-hairline-light dark:border-hairline-dark bg-white dark:bg-slate-950 px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            </div>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Target Reps / Catatan</label>
+          <textarea id="taskNotes" rows="2" placeholder="Contoh: 3×25 reps, pace 6:00, atau detail materi tugas" class="w-full text-sm rounded-xl border border-hairline-light dark:border-hairline-dark bg-slate-50 dark:bg-slate-900 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500 resize-none"></textarea>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('taskModal')" class="px-4 py-2 text-xs font-semibold rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Batal</button>
+          <button type="submit" class="px-4 py-2 text-xs font-semibold rounded-lg bg-navy hover:bg-navy-light text-white transition">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================== MODAL: LINK ADD / EDIT ===================== -->
+  <div id="linkModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
+    <div class="bg-surface-light dark:bg-surface-dark border border-hairline-light dark:border-hairline-dark rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-hairline-light dark:border-hairline-dark flex items-center justify-between">
+        <h3 id="linkModalTitle" class="text-sm font-bold text-slate-900 dark:text-white">Simpan Link Baru</h3>
+        <button onclick="closeModal('linkModal')" class="text-slate-400 hover:text-slate-700 dark:hover:text-white text-lg leading-none">&times;</button>
+      </div>
+      <form id="linkForm" class="p-5 space-y-4">
+        <input type="hidden" id="linkEditId" />
+        <div>
+          <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Judul Link *</label>
+          <input type="text" id="linkTitle" required placeholder="Contoh: Folder Drive Tugas Libur" class="w-full text-sm rounded-xl border border-hairline-light dark:border-hairline-dark bg-slate-50 dark:bg-slate-900 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Kategori</label>
+          <select id="linkCategory" class="w-full text-sm rounded-xl border border-hairline-light dark:border-hairline-dark bg-slate-50 dark:bg-slate-900 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500">
+            <option value="Google Drive">Google Drive</option>
+            <option value="Upload Form">Upload Form</option>
+            <option value="YouTube/Vlog">YouTube/Vlog</option>
+            <option value="LMS/Classroom">LMS/Classroom</option>
+            <option value="Referensi">Referensi</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">URL Link *</label>
+          <input type="url" id="linkUrl" required placeholder="https://drive.google.com/..." class="w-full text-sm rounded-xl border border-hairline-light dark:border-hairline-dark bg-slate-50 dark:bg-slate-900 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Catatan</label>
+          <textarea id="linkNotes" rows="2" placeholder="Keterangan tambahan..." class="w-full text-sm rounded-xl border border-hairline-light dark:border-hairline-dark bg-slate-50 dark:bg-slate-900 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500 resize-none"></textarea>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('linkModal')" class="px-4 py-2 text-xs font-semibold rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Batal</button>
+          <button type="submit" class="px-4 py-2 text-xs font-semibold rounded-lg bg-navy hover:bg-navy-light text-white transition">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================== MODAL: TEMPLATE ADD / EDIT ===================== -->
+  <div id="templateModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
+    <div class="bg-surface-light dark:bg-surface-dark border border-hairline-light dark:border-hairline-dark rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-hairline-light dark:border-hairline-dark flex items-center justify-between">
+        <h3 id="tplModalTitle" class="text-sm font-bold text-slate-900 dark:text-white">Template Baru</h3>
+        <button onclick="closeModal('templateModal')" class="text-slate-400 hover:text-slate-700 dark:hover:text-white text-lg leading-none">&times;</button>
+      </div>
+      <form id="templateForm" class="p-5 space-y-4">
+        <input type="hidden" id="tplEditId" />
+        <div>
+          <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Judul Template *</label>
+          <input type="text" id="tplTitle" required placeholder="Contoh: Kirim Tugas via Email" class="w-full text-sm rounded-xl border border-hairline-light dark:border-hairline-dark bg-slate-50 dark:bg-slate-900 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Isi Pesan * <span class="text-slate-400 font-normal">({nama}, {nit}, {kelas}, {judul_tugas}, {link})</span></label>
+          <textarea id="tplBody" rows="5" required placeholder="Tulis pesan template..." class="w-full text-sm rounded-xl border border-hairline-light dark:border-hairline-dark bg-slate-50 dark:bg-slate-900 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('templateModal')" class="px-4 py-2 text-xs font-semibold rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Batal</button>
+          <button type="submit" class="px-4 py-2 text-xs font-semibold rounded-lg bg-navy hover:bg-navy-light text-white transition">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================== MODAL: VIDEO PREVIEW ===================== -->
+  <div id="videoModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm" onclick="if(event.target===this) closeVideoModal()">
+    <div class="bg-surface-light dark:bg-surface-dark border border-hairline-light dark:border-hairline-dark rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-hairline-light dark:border-hairline-dark flex items-center justify-between gap-2">
+        <h3 id="videoModalTitle" class="text-sm font-bold text-slate-900 dark:text-white truncate">Preview Video</h3>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="videoModalDownloadBtn" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 transition">Unduh</button>
+          <button onclick="closeVideoModal()" class="text-slate-400 hover:text-slate-700 dark:hover:text-white text-lg leading-none px-1">&times;</button>
+        </div>
+      </div>
+      <div class="bg-black flex items-center justify-center max-h-[75vh]">
+        <video id="videoModalPlayer" controls class="w-full max-h-[75vh] object-contain"></video>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== MOBILE BOTTOM NAV (COMPACT) ===================== -->
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-surface-light/95 dark:bg-surface-dark/95 backdrop-blur-md border-t border-hairline-light dark:border-hairline-dark px-2 py-1.5 flex items-center justify-around">
+    <button onclick="switchTab('overview')" data-mnav="overview" class="mnav-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-lg">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      <span class="text-[10px] font-medium">Beranda</span>
+    </button>
+    <button onclick="switchTab('todos')" data-mnav="todos" class="mnav-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-lg">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      <span class="text-[10px] font-medium">To-Do</span>
+    </button>
+    <button onclick="switchTab('videos')" data-mnav="videos" class="mnav-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-lg">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m22 8-6 4 6 4V8z"/></svg>
+      <span class="text-[10px] font-medium">Video</span>
+    </button>
+    <button onclick="switchTab('recorder')" data-mnav="recorder" class="mnav-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-lg">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>
+      <span class="text-[10px] font-medium">Rekam</span>
+    </button>
+    <button onclick="toggleMobileMenu()" id="mnavMenuBtn" class="flex flex-col items-center gap-0.5 px-3 py-1 rounded-lg text-slate-400 dark:text-slate-500">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      <span class="text-[10px] font-medium">Menu</span>
+    </button>
+  </nav>
+
+  <!-- Mobile More Menu Sheet -->
+  <div id="mobileMenuSheet" class="lg:hidden fixed inset-0 z-40 hidden items-end bg-slate-900/40 backdrop-blur-xs" onclick="if(event.target===this) toggleMobileMenu(false)">
+    <div class="w-full bg-surface-light dark:bg-surface-dark border-t border-hairline-light dark:border-hairline-dark rounded-t-2xl p-4 pb-20 shadow-2xl space-y-3">
+      <div class="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-700 mx-auto"></div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button onclick="switchTab('timeline'); toggleMobileMenu(false)" class="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-hairline-light dark:border-hairline-dark text-xs font-semibold text-slate-800 dark:text-slate-200">
+          <svg class="w-4 h-4 text-sky-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          Diagram 24 Jam
+        </button>
+        <button onclick="switchTab('calendar'); toggleMobileMenu(false)" class="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-hairline-light dark:border-hairline-dark text-xs font-semibold text-slate-800 dark:text-slate-200">
+          <svg class="w-4 h-4 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          Kalender
+        </button>
+        <button onclick="switchTab('links'); toggleMobileMenu(false)" class="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-hairline-light dark:border-hairline-dark text-xs font-semibold text-slate-800 dark:text-slate-200">
+          <svg class="w-4 h-4 text-indigo-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          Bank Drive
+        </button>
+        <button onclick="switchTab('templates'); toggleMobileMenu(false)" class="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-hairline-light dark:border-hairline-dark text-xs font-semibold text-slate-800 dark:text-slate-200">
+          <svg class="w-4 h-4 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          Template Pesan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== TOAST CONTAINER ===================== -->
+  <div id="toastContainer" class="fixed bottom-6 right-4 lg:right-6 z-[60] flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // STATE, FIREBASE RTDB & STORAGE KEYS
+    // =========================================================================
+    const FIREBASE_RTDB_URL = 'https://holidaytrack-e8d80-default-rtdb.asia-southeast1.firebasedatabase.app/holiday_tracker.json';
+
+    const KEYS = {
+      theme: 'pylon26_theme_v3',
+      tasks: 'pylon26_tasks_v3',
+      links: 'pylon26_links_v3',
+      templates: 'pylon26_templates_v3',
+      profile: 'pylon26_profile_v3',
+      videoFolders: 'pylon26_video_folders_v1',
+    };
+
+    const TAB_TITLES = {
+      overview: 'Beranda',
+      todos: 'To-Do & Olahraga',
+      timeline: 'Diagram 24 Jam',
+      calendar: 'Kalender Schedule',
+      links: 'Bank Link & Drive',
+      videos: 'Gudang Video',
+      recorder: 'Recorder & Timestamp',
+      templates: 'Template Kirim Tugas',
+    };
+
+    let tasks = [];
+    let links = [];
+    let templates = [];
+    let videos = [];
+    let driveFiles = [];
+    let videoFolders = [];
+    let currentDate = new Date().toISOString().slice(0, 10);
+    let currentVideoFolder = 'Semua';
+    let todoFilter = 'Semua';
+    let linkFilter = 'Semua';
+    let calYear = new Date().getFullYear();
+    let calMonth = new Date().getMonth();
+    let db = null;
+    let activeBlobUrls = [];
+
+    // Recorder state
+    let recStream = null;
+    let mediaRecorder = null;
+    let recChunks = [];
+    let recBlob = null;
+    let recSeconds = 0;
+    let recTimerId = null;
+    let recTimestamps = [];
+    let recDrawRaf = null;
+    let recCustomTimeOffsetMs = null;
+
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function saveTasks() { localStorage.setItem(KEYS.tasks, JSON.stringify(tasks)); scheduleFirebasePush(); }
+    function saveLinks() { localStorage.setItem(KEYS.links, JSON.stringify(links)); scheduleFirebasePush(); }
+    function saveTemplates() { localStorage.setItem(KEYS.templates, JSON.stringify(templates)); scheduleFirebasePush(); }
+    function saveProfileVars() {
+      const profile = {
+        nama: document.getElementById('varNama')?.value || '',
+        nit: document.getElementById('varNit')?.value || '',
+        kelas: document.getElementById('varKelas')?.value || '',
+        judul: document.getElementById('varJudul')?.value || '',
+        link: document.getElementById('varLink')?.value || '',
+      };
+      localStorage.setItem(KEYS.profile, JSON.stringify(profile));
+      scheduleFirebasePush();
+    }
+
+    // =========================================================================
+    // FIREBASE REALTIME DATABASE SYNC & DOWNLOAD APP FOR CHROME
+    // =========================================================================
+    let fbPushTimer = null;
+
+    function setFbStatus(text, colorClass = 'bg-emerald-500') {
+      const lbl = document.getElementById('fbSyncText');
+      const dot = document.getElementById('fbStatusDot');
+      if (lbl) lbl.textContent = text;
+      if (dot) dot.className = `w-1.5 h-1.5 rounded-full ${colorClass}`;
+    }
+
+    function scheduleFirebasePush() {
+      clearTimeout(fbPushTimer);
+      fbPushTimer = setTimeout(() => { pushToFirebase(false); }, 1200);
+    }
+
+    async function pushToFirebase(showToast = false) {
+      let profile = {};
+      try { profile = JSON.parse(localStorage.getItem(KEYS.profile) || '{}'); } catch {}
+      const payload = {
+        tasks,
+        links,
+        templates,
+        profile,
+        videoFolders,
+        updatedAt: Date.now(),
+      };
+      try {
+        setFbStatus('Menyimpan...', 'bg-amber-400');
+        const res = await fetch(FIREBASE_RTDB_URL, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        setFbStatus('Tersinkron', 'bg-emerald-500');
+        if (showToast) toast('Data tersinkron ke Firebase!');
+      } catch (err) {
+        setFbStatus('Offline', 'bg-rose-500');
+        if (showToast) toast('Gagal konek Firebase. Cek Rules RTDB.', 'error');
+      }
+    }
+
+    async function pullFromFirebase(showToast = false) {
+      try {
+        setFbStatus('Memuat...', 'bg-sky-400');
+        const res = await fetch(FIREBASE_RTDB_URL, { method: 'GET' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (data && typeof data === 'object') {
+          if (Array.isArray(data.tasks) && data.tasks.length) {
+            tasks = data.tasks;
+            localStorage.setItem(KEYS.tasks, JSON.stringify(tasks));
+          }
+          if (Array.isArray(data.links) && data.links.length) {
+            links = data.links;
+            localStorage.setItem(KEYS.links, JSON.stringify(links));
+          }
+          if (Array.isArray(data.templates) && data.templates.length) {
+            templates = data.templates;
+            localStorage.setItem(KEYS.templates, JSON.stringify(templates));
+          }
+          if (Array.isArray(data.videoFolders)) {
+            videoFolders = data.videoFolders;
+            localStorage.setItem(KEYS.videoFolders, JSON.stringify(videoFolders));
+          }
+          if (data.profile && typeof data.profile === 'object') {
+            localStorage.setItem(KEYS.profile, JSON.stringify(data.profile));
+            const setV = (id, val) => { const el = document.getElementById(id); if (el && val !== undefined) el.value = val; };
+            setV('varNama', data.profile.nama ?? 'Hafizh Iman Nauf');
+            setV('varNit', data.profile.nit ?? '');
+            setV('varKelas', data.profile.kelas ?? "Pylon'26 · D-III TPU");
+            setV('varJudul', data.profile.judul ?? '');
+            setV('varLink', data.profile.link ?? '');
+          }
+          renderAll();
+          renderVideos();
+          setFbStatus('Tersinkron', 'bg-emerald-500');
+          if (showToast) toast('Data terbaru ditarik dari Firebase!');
+        } else {
+          // Database masih kosong, kirim data awal
+          await pushToFirebase(showToast);
+        }
+      } catch (err) {
+        setFbStatus('Offline', 'bg-rose-500');
+        if (showToast) toast('Gagal menarik data dari Firebase.', 'error');
+      }
+    }
+
+    async function syncToFirebase(showToast = true) {
+      await pushToFirebase(showToast);
+    }
+
+    function downloadAppHtml() {
+      const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'hafizh_holiday_tracker_pylon26.html';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast('File HTML diunduh! Buka lewat Chrome.');
+    }
+
+    function toast(msg, type = 'success') {
+      const box = document.getElementById('toastContainer');
+      if (!box) return;
+      const el = document.createElement('div');
+      const colors = {
+        success: 'bg-slate-900 text-white dark:bg-white dark:text-slate-900',
+        info: 'bg-sky-600 text-white',
+        error: 'bg-rose-600 text-white'
+      };
+      el.className = `pointer-events-auto text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg transition-all duration-300 ${colors[type] || colors.success}`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translateY(6px)'; setTimeout(() => el.remove(), 250); }, 2600);
+    }
+
+    function copyToClipboard(text, okMsg = 'Disalin ke clipboard!') {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        toast(okMsg);
+      } catch {
+        toast('Gagal menyalin teks', 'error');
+      }
+      ta.remove();
+    }
+
+    function applyTheme(mode) {
+      const isDark = mode === 'dark';
+      document.documentElement.classList.toggle('dark', isDark);
+      localStorage.setItem(KEYS.theme, isDark ? 'dark' : 'light');
+      const lbl = document.getElementById('sidebarThemeLabel');
+      if (lbl) lbl.textContent = isDark ? 'Mode Terang' : 'Mode Gelap';
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.contains('dark');
+      applyTheme(isDark ? 'light' : 'dark');
+    }
+
+    function toggleSidebarDrawer(force) {
+      const backdrop = document.getElementById('mobileSidebarBackdrop');
+      if (!backdrop) return;
+      const shouldOpen = typeof force === 'boolean' ? force : backdrop.classList.contains('hidden');
+      backdrop.classList.toggle('hidden', !shouldOpen);
+    }
+
+    function toggleMobileMenu(force) {
+      const sheet = document.getElementById('mobileMenuSheet');
+      if (!sheet) return;
+      const shouldOpen = typeof force === 'boolean' ? force : sheet.classList.contains('hidden');
+      sheet.classList.toggle('hidden', !shouldOpen);
+      sheet.classList.toggle('flex', shouldOpen);
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      const target = document.getElementById('tab-' + tab);
+      if (target) target.classList.remove('hidden');
+
+      const titleEl = document.getElementById('topbarTitle');
+      if (titleEl) titleEl.textContent = TAB_TITLES[tab] || 'Beranda';
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === tab;
+        btn.className = `nav-btn w-full flex items-center ${btn.dataset.nav === 'todos' || btn.dataset.nav === 'videos' ? 'justify-between' : 'gap-2.5'} px-3 py-2 rounded-lg text-[13px] font-medium transition-all ` +
+          (active
+            ? 'bg-navy/10 dark:bg-sky-500/15 text-navy dark:text-sky-300 font-semibold'
+            : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-white');
+      });
+
+      document.querySelectorAll('.mnav-btn').forEach(btn => {
+        const active = btn.dataset.mnav === tab;
+        btn.className = 'mnav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg transition ' +
+          (active ? 'text-navy dark:text-sky-400' : 'text-slate-400 dark:text-slate-500');
+      });
+
+      if (tab === 'timeline') renderTimeline();
+      if (tab === 'calendar') renderCalendar();
+      if (tab === 'templates') renderTemplates();
+      if (tab === 'videos') renderVideos();
+      if (tab === 'links') renderLinks();
+      if (tab === 'overview') renderOverview();
+      if (tab === 'todos') renderTodos();
+    }
+
+    // =========================================================================
+    // DATA PERSISTENCE & DEFAULT SEEDS
+    // =========================================================================
+    function getWorkoutSeeds(date) {
+      return [
+        { id: `w_${date}_1`, title: 'Sit-Up Pagi', date, category: 'Olahraga', flexible: false, startTime: '05:30', duration: 20, notes: '3 × 25 reps', done: false },
+        { id: `w_${date}_2`, title: 'Push-Up Pagi', date, category: 'Olahraga', flexible: false, startTime: '05:55', duration: 20, notes: '3 × 20 reps', done: false },
+        { id: `w_${date}_3`, title: 'Sit-Up Sore', date, category: 'Olahraga', flexible: false, startTime: '16:30', duration: 20, notes: '3 × 25 reps', done: false },
+        { id: `w_${date}_4`, title: 'Push-Up Sore', date, category: 'Olahraga', flexible: false, startTime: '16:55', duration: 20, notes: '3 × 20 reps', done: false },
+        { id: `w_${date}_5`, title: 'Lari (Flexible)', date, category: 'Olahraga', flexible: true, startTime: '', duration: 40, notes: 'Target 3–5 km, pilih slot waktu kosong', done: false },
+      ];
+    }
+
+    function loadData() {
+      try { tasks = JSON.parse(localStorage.getItem(KEYS.tasks) || '[]'); } catch { tasks = []; }
+      try { links = JSON.parse(localStorage.getItem(KEYS.links) || '[]'); } catch { links = []; }
+      try { templates = JSON.parse(localStorage.getItem(KEYS.templates) || '[]'); } catch { templates = []; }
+
+      if (!tasks.length) {
+        tasks = [
+          ...getWorkoutSeeds(currentDate),
+          { id: 'seed_t1', title: 'Kerjakan Laporan Praktikum', date: currentDate, category: 'Tugas', flexible: false, startTime: '09:00', duration: 90, notes: 'Upload ke Drive & LMS', done: false },
+          { id: 'seed_v1', title: 'Take & Edit Vlog Libur', date: currentDate, category: 'Vlog', flexible: false, startTime: '13:30', duration: 60, notes: 'Simpan ke Gudang Video', done: false },
+        ];
+        saveTasks();
+      }
+
+      if (!links.length) {
+        links = [
+          { id: 'l_seed1', title: 'Folder Google Drive Tugas Libur', category: 'Google Drive', url: 'https://drive.google.com', notes: 'Bank utama file tugas & video' },
+          { id: 'l_seed2', title: 'Form Upload Tugas Poltekbang', category: 'Upload Form', url: 'https://forms.google.com', notes: 'Pastikan link Drive sudah Anyone with the link' },
+        ];
+        saveLinks();
+      }
+
+      if (!templates.length) {
+        templates = [
+          {
+            id: 'tpl_1',
+            title: 'Kirim Tugas via WhatsApp (Formal)',
+            body: `Selamat pagi/siang/sore, izin melaporkan.\n\nSaya {nama} (NIT: {nit}, Kelas: {kelas}) telah menyelesaikan dan mengunggah tugas "{judul_tugas}".\n\nBerikut tautan pengumpulan:\n{link}\n\nTerima kasih, mohon arahannya.`
+          },
+          {
+            id: 'tpl_2',
+            title: 'Kirim Link Video / Vlog',
+            body: `Assalamu'alaikum / Selamat pagi.\nIzin mengirimkan link dokumentasi/vlog "{judul_tugas}" atas nama {nama} ({kelas}).\n\nLink Video:\n{link}\n\nTerima kasih.`
+          },
+        ];
+        saveTemplates();
+      }
+
+      let profile = {};
+      try { profile = JSON.parse(localStorage.getItem(KEYS.profile) || '{}'); } catch { profile = {}; }
+      const setV = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
+      setV('varNama', profile.nama ?? 'Hafizh Iman Nauf');
+      setV('varNit', profile.nit ?? '');
+      setV('varKelas', profile.kelas ?? "Pylon'26 · D-III TPU");
+      setV('varJudul', profile.judul ?? '');
+      setV('varLink', profile.link ?? '');
+    }
+
+    function saveTasks() { localStorage.setItem(KEYS.tasks, JSON.stringify(tasks)); }
+    function saveLinks() { localStorage.setItem(KEYS.links, JSON.stringify(links)); }
+    function saveTemplates() { localStorage.setItem(KEYS.templates, JSON.stringify(templates)); }
+    function saveProfileVars() {
+      const profile = {
+        nama: document.getElementById('varNama')?.value || '',
+        nit: document.getElementById('varNit')?.value || '',
+        kelas: document.getElementById('varKelas')?.value || '',
+        judul: document.getElementById('varJudul')?.value || '',
+        link: document.getElementById('varLink')?.value || '',
+      };
+      localStorage.setItem(KEYS.profile, JSON.stringify(profile));
+    }
+
+    function addDailyWorkoutPackage() {
+      const seeds = getWorkoutSeeds(currentDate);
+      let added = 0;
+      seeds.forEach(s => {
+        if (!tasks.some(t => t.date === currentDate && t.title.toLowerCase() === s.title.toLowerCase())) {
+          tasks.push(s);
+          added++;
+        }
+      });
+      saveTasks();
+      renderAll();
+      toast(added ? `${added} jadwal olahraga ditambahkan!` : 'Paket olahraga hari ini sudah lengkap', added ? 'success' : 'info');
+    }
+
+    function shiftDate(delta) {
+      const d = new Date(currentDate + 'T00:00:00');
+      d.setDate(d.getDate() + delta);
+      currentDate = d.toISOString().slice(0, 10);
+      renderAll();
+    }
+
+    function goToday() {
+      const now = new Date();
+      currentDate = now.toISOString().slice(0, 10);
+      calYear = now.getFullYear();
+      calMonth = now.getMonth();
+      renderAll();
+    }
+
+    function toggleTaskDone(id) {
+      const t = tasks.find(x => x.id === id);
+      if (!t) return;
+      t.done = !t.done;
+      saveTasks();
+      renderAll();
+    }
+
+    function deleteTask(id) {
+      tasks = tasks.filter(x => x.id !== id);
+      saveTasks();
+      renderAll();
+      toast('Agenda dihapus', 'info');
+    }
+
+    function catColor(cat) {
+      return {
+        Olahraga: '#10B981',
+        Tugas: '#3B82F6',
+        Vlog: '#8B5CF6',
+        Lainnya: '#F59E0B',
+      }[cat] || '#64748B';
+    }
+
+    function catBadge(cat) {
+      const map = {
+        Olahraga: 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300',
+        Tugas: 'bg-blue-50 dark:bg-blue-500/10 text-blue-700 dark:text-blue-300',
+        Vlog: 'bg-violet-50 dark:bg-violet-500/10 text-violet-700 dark:text-violet-300',
+        Lainnya: 'bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300',
+      };
+      return map[cat] || 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+    }
+
+    function timeToMin(hhmm) {
+      if (!hhmm || !hhmm.includes(':')) return 0;
+      const [h, m] = hhmm.split(':').map(Number);
+      return (h || 0) * 60 + (m || 0);
+    }
+
+    function minToTime(min) {
+      const m = Math.max(0, Math.min(1440, Math.round(min)));
+      return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+    }
+
+    function fmtDur(min) {
+      const h = Math.floor(min / 60);
+      const m = min % 60;
+      if (h && m) return `${h}j ${m}m`;
+      if (h) return `${h}j`;
+      return `${m}m`;
+    }
+
+    function computeDaySchedule(date) {
+      const dayTasks = tasks.filter(t => t.date === date);
+      const scheduled = dayTasks
+        .filter(t => !t.flexible && t.startTime)
+        .map(t => {
+          const start = timeToMin(t.startTime);
+          const end = Math.min(1440, start + (Number(t.duration) || 30));
+          return { ...t, start, end };
+        })
+        .sort((a, b) => a.start - b.start);
+
+      const flexible = dayTasks.filter(t => t.flexible || !t.startTime);
+
+      // Merge intervals for busy / free calculation
+      const merged = [];
+      scheduled.forEach(s => {
+        if (!merged.length || s.start > merged[merged.length - 1][1]) {
+          merged.push([s.start, s.end]);
+        } else {
+          merged[merged.length - 1][1] = Math.max(merged[merged.length - 1][1], s.end);
+        }
+      });
+
+      const busyMin = merged.reduce((acc, [s, e]) => acc + (e - s), 0);
+      const freeWindows = [];
+      let cursor = 0;
+      merged.forEach(([s, e]) => {
+        if (s > cursor) freeWindows.push({ start: cursor, end: s, dur: s - cursor });
+        cursor = Math.max(cursor, e);
+      });
+      if (cursor < 1440) freeWindows.push({ start: cursor, end: 1440, dur: 1440 - cursor });
+
+      return { dayTasks, scheduled, flexible, busyMin, freeMin: 1440 - busyMin, freeWindows };
+    }
+
+    function formatDateLong(dateStr) {
+      const d = new Date(dateStr + 'T00:00:00');
+      return d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    }
+
+    // =========================================================================
+    // RENDERERS
+    // =========================================================================
+    function renderAll() {
+      const dtPill = document.getElementById('topbarDatePill');
+      if (dtPill) dtPill.textContent = formatDateLong(currentDate);
+
+      const tdInput = document.getElementById('todoDateInput');
+      if (tdInput) tdInput.value = currentDate;
+
+      const dayTasks = tasks.filter(t => t.date === currentDate);
+      const doneCount = dayTasks.filter(t => t.done).length;
+      const statPill = document.getElementById('topbarStatPill');
+      if (statPill) statPill.textContent = `${doneCount}/${dayTasks.length} selesai`;
+      const sideTodo = document.getElementById('sidebarTodoCount');
+      if (sideTodo) sideTodo.textContent = dayTasks.length - doneCount;
+
+      renderOverview();
+      renderTodos();
+      renderTimeline();
+      renderCalendar();
+      renderLinks();
+      renderTemplates();
+    }
+
+    function buildRadialClockSvg(date, compact = false) {
+      const { scheduled, freeWindows, busyMin, freeMin } = computeDaySchedule(date);
+      const cx = 180, cy = 180, r = 126, sw = compact ? 22 : 28;
+      const toXY = (min, rad = r) => {
+        const ang = (min / 1440) * Math.PI * 2 - Math.PI / 2;
+        return [cx + rad * Math.cos(ang), cy + rad * Math.sin(ang)];
+      };
+      const arcPath = (start, end, rad = r) => {
+        const s = Math.max(0, start), e = Math.min(1440, end);
+        if (e - s <= 0.5) return '';
+        const [x1, y1] = toXY(s, rad);
+        const [x2, y2] = toXY(e === 1440 ? 1439.9 : e, rad);
+        const large = (e - s) > 720 ? 1 : 0;
+        return `M ${x1.toFixed(2)} ${y1.toFixed(2)} A ${rad} ${rad} 0 ${large} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`;
+      };
+
+      let parts = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="currentColor" class="text-slate-100 dark:text-slate-800/90" stroke-width="${sw}" />`;
+
+      // Free windows dashed
+      freeWindows.forEach(fw => {
+        const d = arcPath(fw.start + 3, fw.end - 3, r);
+        if (!d) return;
+        const clickAttr = compact ? '' : `onclick="openTaskModal('${date}', '${minToTime(fw.start)}')" class="cursor-pointer hover:opacity-80"`;
+        parts += `<path d="${d}" fill="none" stroke="#94A3B8" stroke-opacity="0.35" stroke-width="${sw - 10}" stroke-dasharray="4 6" stroke-linecap="round" ${clickAttr}><title>Kosong ${minToTime(fw.start)}–${minToTime(fw.end)} (${fmtDur(fw.dur)})</title></path>`;
+      });
+
+      // Scheduled segments
+      scheduled.forEach(s => {
+        const d = arcPath(s.start, s.end, r);
+        if (!d) return;
+        const color = catColor(s.category);
+        const opacity = s.done ? 0.45 : 0.95;
+        const handlers = compact ? '' : `class="cursor-pointer transition-opacity hover:opacity-100" onclick="openEditTask('${s.id}')" onmouseenter="hoverClockInfo('${esc(s.title)}','${minToTime(s.start)}–${minToTime(s.end)} (${fmtDur(s.end - s.start)})','${color}','${s.id}')"`;
+        parts += `<path d="${d}" fill="none" stroke="${color}" stroke-opacity="${opacity}" stroke-width="${sw}" stroke-linecap="butt" ${handlers}><title>${esc(s.title)} · ${minToTime(s.start)}–${minToTime(s.end)}</title></path>`;
+      });
+
+      // Hour labels
+      const labels = [
+        [0, '00:00'], [360, '06:00'], [720, '12:00'], [1080, '18:00']
+      ];
+      labels.forEach(([m, txt]) => {
+        const [lx, ly] = toXY(m, r + sw / 2 + 18);
+        parts += `<text x="${lx.toFixed(1)}" y="${(ly + 4).toFixed(1)}" text-anchor="middle" font-size="${compact ? 11 : 12}" font-weight="600" fill="currentColor" class="text-slate-400 dark:text-slate-500 tabular">${txt}</text>`;
+      });
+
+      // Current time needle
+      const now = new Date();
+      if (date === now.toISOString().slice(0, 10)) {
+        const nm = now.getHours() * 60 + now.getMinutes();
+        const [nx, ny] = toXY(nm, r + sw / 2 + 2);
+        parts += `<line x1="${cx}" y1="${cy}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="#EF4444" stroke-width="2" stroke-linecap="round" opacity="0.85" />`;
+        parts += `<circle cx="${nx.toFixed(1)}" cy="${ny.toFixed(1)}" r="4" fill="#EF4444" />`;
+      }
+
+      // Center summary
+      parts += `<text x="${cx}" y="${cy - 6}" text-anchor="middle" font-size="${compact ? 26 : 24}" font-weight="800" fill="currentColor" class="text-slate-900 dark:text-white tabular">${fmtDur(busyMin)}</text>`;
+      parts += `<text x="${cx}" y="${cy + 16}" text-anchor="middle" font-size="${compact ? 12 : 11}" font-weight="500" fill="#10B981">${fmtDur(freeMin)} kosong</text>`;
+
+      if (compact) {
+        return `<svg viewBox="0 0 360 360" class="w-full h-full select-none">${parts}</svg>`;
+      }
+      return parts;
+    }
+
+    function hoverClockInfo(title, meta, color, id) {
+      const box = document.getElementById('tlInspector');
+      if (!box) return;
+      box.classList.remove('hidden');
+      document.getElementById('tlInspDot').style.backgroundColor = color;
+      document.getElementById('tlInspTitle').textContent = title;
+      document.getElementById('tlInspMeta').textContent = meta;
+      document.getElementById('tlInspEditBtn').onclick = () => openEditTask(id);
+    }
+
+    function renderOverview() {
+      const { dayTasks, busyMin, freeMin } = computeDaySchedule(currentDate);
+      const done = dayTasks.filter(t => t.done).length;
+      const pct = dayTasks.length ? Math.round((done / dayTasks.length) * 100) : 0;
+
+      const greet = document.getElementById('overviewGreetingSub');
+      if (greet) greet.textContent = `${formatDateLong(currentDate)} · ${dayTasks.length - done} agenda tersisa hari ini.`;
+
+      document.getElementById('kpiPercentBadge').textContent = `${pct}%`;
+      document.getElementById('kpiTodoRatio').textContent = `${done} / ${dayTasks.length}`;
+      document.getElementById('kpiTodoBar').style.width = `${pct}%`;
+
+      document.getElementById('kpiBusyTime').textContent = fmtDur(busyMin);
+      document.getElementById('kpiFreeTime').textContent = `· ${fmtDur(freeMin)} kosong`;
+      document.getElementById('kpiBusyBar').style.width = `${Math.min(100, Math.round((busyMin / 1440) * 100))}%`;
+
+      document.getElementById('kpiUploadStat').textContent = `${videos.length} Video`;
+      document.getElementById('kpiLinkSub').textContent = `${links.length} link tersimpan di Bank Drive`;
+
+      const ovLbl = document.getElementById('overviewTimelineLabel');
+      if (ovLbl) ovLbl.textContent = `${fmtDur(busyMin)} terjadwal · ${fmtDur(freeMin)} kosong`;
+
+      const clockBox = document.getElementById('overviewClockContainer');
+      if (clockBox) clockBox.innerHTML = buildRadialClockSvg(currentDate, true);
+
+      const qList = document.getElementById('overviewQuickList');
+      if (qList) {
+        if (!dayTasks.length) {
+          qList.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">Belum ada agenda hari ini. Klik <strong>+ Tambah</strong> atau <strong>+ Paket Olahraga</strong>.</div>`;
+        } else {
+          qList.innerHTML = dayTasks.slice(0, 6).map(t => `
+            <div class="px-5 py-3 flex items-center justify-between gap-3 hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition">
+              <div class="flex items-center gap-3 min-w-0">
+                <input type="checkbox" class="task-check" ${t.done ? 'checked' : ''} onchange="toggleTaskDone('${t.id}')" />
+                <div class="min-w-0">
+                  <p class="text-sm font-medium ${t.done ? 'line-through text-slate-400' : 'text-slate-900 dark:text-white'} truncate">${esc(t.title)}</p>
+                  <p class="tabular text-xs text-slate-500 dark:text-slate-400">${t.flexible ? 'Flexible' : esc(t.startTime)} · ${fmtDur(t.duration || 30)}</p>
+                </div>
+              </div>
+              <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full shrink-0 ${catBadge(t.category)}">${esc(t.category)}</span>
+            </div>
+          `).join('');
+        }
+      }
+    }
+
+    function setTodoFilter(f) {
+      todoFilter = f;
+      renderTodos();
+    }
+
+    function toggleTodoMenu(id, ev) {
+      if (ev) ev.stopPropagation();
+      const target = document.getElementById('todo-menu-' + id);
+      const isHidden = target ? target.classList.contains('hidden') : false;
+      document.querySelectorAll('.todo-action-menu').forEach(m => m.classList.add('hidden'));
+      if (target && isHidden) target.classList.remove('hidden');
+    }
+
+    document.addEventListener('click', () => {
+      document.querySelectorAll('.todo-action-menu').forEach(m => m.classList.add('hidden'));
+    });
+
+    function renderTodos() {
+      document.querySelectorAll('.todo-pill').forEach(btn => {
+        const active = btn.dataset.filter === todoFilter;
+        btn.className = 'todo-pill px-3 py-1.5 rounded-full text-xs font-semibold transition ' +
+          (active ? 'bg-navy text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700');
+      });
+
+      const dayTasks = tasks.filter(t => t.date === currentDate);
+      const filtered = todoFilter === 'Semua' ? dayTasks : dayTasks.filter(t => t.category === todoFilter);
+      const done = dayTasks.filter(t => t.done).length;
+      document.getElementById('todoSummaryText').textContent = `${done} dari ${dayTasks.length} selesai`;
+
+      const box = document.getElementById('todoListContainer');
+      if (!filtered.length) {
+        box.innerHTML = `<div class="p-8 text-center text-xs text-slate-400">Tidak ada agenda untuk filter ini.</div>`;
+        return;
+      }
+
+      box.innerHTML = filtered.sort((a, b) => (a.flexible ? 9999 : timeToMin(a.startTime)) - (b.flexible ? 9999 : timeToMin(b.startTime))).map(t => `
+        <div class="px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
+          <div class="flex items-start gap-3 min-w-0">
+            <input type="checkbox" class="task-check mt-0.5" ${t.done ? 'checked' : ''} onchange="toggleTaskDone('${t.id}')" />
+            <div class="min-w-0">
+              <p class="text-sm font-semibold ${t.done ? 'line-through text-slate-400' : 'text-slate-900 dark:text-white'} truncate">${esc(t.title)}</p>
+              <div class="flex flex-wrap items-center gap-2 mt-1 text-xs text-slate-500 dark:text-slate-400">
+                <span class="tabular font-medium">${t.flexible ? 'Flexible' : esc(t.startTime)} · ${fmtDur(t.duration || 30)}</span>
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${catBadge(t.category)}">${esc(t.category)}</span>
+                ${t.notes ? `<span class="truncate max-w-xs">· ${esc(t.notes)}</span>` : ''}
+              </div>
+            </div>
+          </div>
+          <div class="relative shrink-0">
+            <button type="button" onclick="toggleTodoMenu('${t.id}', event)" title="Opsi" class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>
+            </button>
+            <div id="todo-menu-${t.id}" class="todo-action-menu hidden absolute right-0 mt-1 w-32 rounded-xl bg-surface-light dark:bg-surface-dark border border-hairline-light dark:border-hairline-dark shadow-lg py-1 z-20" onclick="event.stopPropagation()">
+              <button type="button" onclick="document.querySelectorAll('.todo-action-menu').forEach(m=>m.classList.add('hidden')); openEditTask('${t.id}')" class="w-full text-left px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800">Edit</button>
+              <button type="button" onclick="document.querySelectorAll('.todo-action-menu').forEach(m=>m.classList.add('hidden')); deleteTask('${t.id}')" class="w-full text-left px-3 py-1.5 text-xs font-medium text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10">Hapus</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderTimeline() {
+      const { busyMin, freeMin, flexible, freeWindows } = computeDaySchedule(currentDate);
+      document.getElementById('tlDateHeading').textContent = formatDateLong(currentDate);
+      document.getElementById('tlBusyTotal').textContent = fmtDur(busyMin);
+      document.getElementById('tlFreeTotal').textContent = fmtDur(freeMin);
+      document.getElementById('tlFlexTotal').textContent = flexible.length;
+
+      const svg = document.getElementById('radialClockSvg');
+      if (svg) svg.innerHTML = buildRadialClockSvg(currentDate, false);
+
+      const fwBox = document.getElementById('tlFreeWindowsList');
+      if (fwBox) {
+        fwBox.innerHTML = freeWindows.length
+          ? freeWindows.map(fw => `
+            <button onclick="openTaskModal('${currentDate}', '${minToTime(fw.start)}')" class="w-full px-5 py-3 flex items-center justify-between text-left hover:bg-emerald-50/60 dark:hover:bg-emerald-500/10 transition">
+              <span class="tabular text-xs font-semibold text-slate-800 dark:text-slate-200">${minToTime(fw.start)} – ${minToTime(fw.end)}</span>
+              <span class="tabular text-xs font-semibold text-emerald-600 dark:text-emerald-400">${fmtDur(fw.dur)} kosong · + Isi</span>
+            </button>
+          `).join('')
+          : `<div class="p-5 text-center text-xs text-slate-400">Hari ini penuh terjadwal!</div>`;
+      }
+
+      const flBox = document.getElementById('tlFlexibleList');
+      if (flBox) {
+        flBox.innerHTML = flexible.length
+          ? flexible.map(t => `
+            <div class="px-5 py-3 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <p class="text-xs font-semibold text-slate-900 dark:text-white truncate">${esc(t.title)}</p>
+                <p class="tabular text-[11px] text-slate-500 dark:text-slate-400">${fmtDur(t.duration || 30)} · ${esc(t.category)}</p>
+              </div>
+              <button onclick="openEditTask('${t.id}')" class="text-[11px] font-semibold text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-500/10 px-2.5 py-1 rounded-lg shrink-0">Atur Jam</button>
+            </div>
+          `).join('')
+          : `<div class="p-5 text-center text-xs text-slate-400">Tidak ada tugas flexible.</div>`;
+      }
+    }
+
+    function shiftCalendarMonth(delta) {
+      calMonth += delta;
+      if (calMonth < 0) { calMonth = 11; calYear--; }
+      if (calMonth > 11) { calMonth = 0; calYear++; }
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      const mDate = new Date(calYear, calMonth, 1);
+      document.getElementById('calMonthTitle').textContent = mDate.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+      const firstDay = mDate.getDay();
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+      const todayStr = new Date().toISOString().slice(0, 10);
+
+      let cells = '';
+      for (let i = 0; i < firstDay; i++) cells += `<div></div>`;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const ds = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const count = tasks.filter(t => t.date === ds).length;
+        const selected = ds === currentDate;
+        const isToday = ds === todayStr;
+        cells += `
+          <button onclick="currentDate='${ds}'; renderAll();" class="aspect-square rounded-xl flex flex-col items-center justify-center gap-0.5 text-xs font-semibold transition border ${
+            selected
+              ? 'bg-navy text-white border-navy'
+              : isToday
+                ? 'border-sky-400 text-sky-700 dark:text-sky-300 bg-sky-50/70 dark:bg-sky-500/10'
+                : 'border-transparent hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300'
+          }">
+            <span class="tabular">${d}</span>
+            ${count ? `<span class="w-1.5 h-1.5 rounded-full ${selected ? 'bg-amber-300' : 'bg-emerald-500'}"></span>` : ''}
+          </button>`;
+      }
+      document.getElementById('calGrid').innerHTML = cells;
+      document.getElementById('calSelectedLabel').textContent = formatDateLong(currentDate);
+
+      const selTasks = tasks.filter(t => t.date === currentDate);
+      document.getElementById('calSelectedList').innerHTML = selTasks.length
+        ? selTasks.map(t => `
+          <div class="px-5 py-3 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p class="text-xs font-semibold ${t.done ? 'line-through text-slate-400' : 'text-slate-900 dark:text-white'} truncate">${esc(t.title)}</p>
+              <p class="tabular text-[11px] text-slate-500">${t.flexible ? 'Flexible' : esc(t.startTime)} · ${fmtDur(t.duration || 30)}</p>
+            </div>
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${catBadge(t.category)}">${esc(t.category)}</span>
+          </div>
+        `).join('')
+        : `<div class="p-6 text-center text-xs text-slate-400">Belum ada jadwal di tanggal ini.</div>`;
+    }
+
+    function setLinkFilter(f) {
+      linkFilter = f;
+      renderLinks();
+    }
+
+    function deleteLink(id) {
+      links = links.filter(x => x.id !== id);
+      saveLinks();
+      renderLinks();
+      renderOverview();
+      toast('Link dihapus', 'info');
+    }
+
+    function renderLinks() {
+      document.querySelectorAll('.link-pill').forEach(btn => {
+        const active = btn.dataset.lfilter === linkFilter;
+        btn.className = 'link-pill px-3 py-1.5 rounded-full text-xs font-semibold transition ' +
+          (active ? 'bg-navy text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700');
+      });
+
+      const q = (document.getElementById('linkSearch')?.value || '').trim().toLowerCase();
+      const filtered = links.filter(l => {
+        const okCat = linkFilter === 'Semua' || l.category === linkFilter;
+        const okQ = !q || l.title.toLowerCase().includes(q) || l.url.toLowerCase().includes(q) || (l.notes || '').toLowerCase().includes(q);
+        return okCat && okQ;
+      });
+
+      const box = document.getElementById('linksContainer');
+      if (!box) return;
+      if (!filtered.length) {
+        box.innerHTML = `<div class="p-8 text-center text-xs text-slate-400">Belum ada link tersimpan.</div>`;
+        return;
+      }
+
+      box.innerHTML = filtered.map(l => `
+        <div class="px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <a href="${esc(l.url)}" target="_blank" rel="noopener" class="text-sm font-semibold text-navy dark:text-sky-300 hover:underline truncate">${esc(l.title)}</a>
+              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${esc(l.category)}</span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">${esc(l.notes || l.url)}</p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="copyToClipboard('${esc(l.url)}', 'Link disalin!')" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-navy hover:text-white transition">Salin</button>
+            <button onclick="openEditLink('${l.id}')" class="text-xs font-medium text-slate-400 hover:text-sky-600 px-2 py-1">Edit</button>
+            <button onclick="deleteLink('${l.id}')" class="text-xs font-medium text-slate-400 hover:text-rose-600 px-2 py-1">Hapus</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // INDEXEDDB VIDEO VAULT & FOLDERS
+    // =========================================================================
+    function loadVideoFolders() {
+      try { videoFolders = JSON.parse(localStorage.getItem(KEYS.videoFolders) || '[]'); } catch { videoFolders = []; }
+      if (!Array.isArray(videoFolders)) videoFolders = [];
+    }
+
+    function saveVideoFolders() {
+      localStorage.setItem(KEYS.videoFolders, JSON.stringify(videoFolders));
+      scheduleFirebasePush();
+    }
+
+    function ensureFolderExists(name) {
+      const clean = (name || '').trim();
+      if (!clean || clean === 'Semua') return;
+      if (!videoFolders.includes(clean)) {
+        videoFolders.unshift(clean);
+        saveVideoFolders();
+      }
+    }
+
+    function createVideoFolder() {
+      const inp = document.getElementById('newFolderName');
+      const rawName = (inp?.value || '').trim().replace(/\//g, '-');
+      if (!rawName) return toast('Masukkan nama folder dulu', 'info');
+      const fullPath = currentVideoFolder === 'Semua' ? rawName : `${currentVideoFolder}/${rawName}`;
+      ensureFolderExists(fullPath);
+      currentVideoFolder = fullPath;
+      inp.value = '';
+      renderVideos();
+      toast(`Folder "${rawName}" dibuat di dalam ${currentVideoFolder.includes('/') ? currentVideoFolder.split('/').slice(0, -1).join('/') : 'Root'}`);
+    }
+
+    function setVideoFolder(name) {
+      currentVideoFolder = name;
+      renderVideos();
+    }
+
+    function moveVideoToFolder(id, folderName) {
+      if (!db) return;
+      const v = videos.find(x => x.id === id);
+      if (!v) return;
+      const target = (folderName || '').trim() || currentDate;
+      ensureFolderExists(target);
+      v.folder = target;
+      db.transaction(['videos'], 'readwrite').objectStore('videos').put(v).onsuccess = () => {
+        loadVideos();
+        toast(`Dipindahkan ke folder "${target}"`);
+      };
+    }
+
+    function initDB() {
+      loadVideoFolders();
+      const req = indexedDB.open('poltekbang_video_vault_v1', 2);
+      req.onupgradeneeded = e => {
+        const d = e.target.result;
+        if (!d.objectStoreNames.contains('videos')) d.createObjectStore('videos', { keyPath: 'id' });
+        if (!d.objectStoreNames.contains('drive_files')) d.createObjectStore('drive_files', { keyPath: 'id' });
+      };
+      req.onsuccess = e => {
+        db = e.target.result;
+        loadVideos();
+        loadDriveFiles();
+      };
+      req.onerror = () => toast('IndexedDB tidak tersedia', 'error');
+    }
+
+    function loadDriveFiles() {
+      if (!db || !db.objectStoreNames.contains('drive_files')) return;
+      const req = db.transaction(['drive_files'], 'readonly').objectStore('drive_files').getAll();
+      req.onsuccess = () => {
+        driveFiles = (req.result || []).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        renderDriveFiles();
+      };
+    }
+
+    function handleDriveFileUpload(file) {
+      if (!file || !db) return;
+      const rec = {
+        id: 'df_' + Date.now(),
+        name: file.name,
+        type: file.type || 'application/octet-stream',
+        size: file.size,
+        blob: file,
+        createdAt: Date.now(),
+      };
+      db.transaction(['drive_files'], 'readwrite').objectStore('drive_files').put(rec).onsuccess = () => {
+        loadDriveFiles();
+        toast(`File "${file.name}" disimpan ke Bank Drive!`);
+      };
+    }
+
+    function downloadDriveFile(id) {
+      const f = driveFiles.find(x => x.id === id);
+      if (!f || !f.blob) return;
+      const url = URL.createObjectURL(f.blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = f.name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast(`Mengunduh "${f.name}"...`);
+    }
+
+    function deleteDriveFile(id) {
+      if (!db) return;
+      db.transaction(['drive_files'], 'readwrite').objectStore('drive_files').delete(id).onsuccess = () => {
+        loadDriveFiles();
+        toast('File dihapus dari Bank Drive', 'info');
+      };
+    }
+
+    function renderDriveFiles() {
+      const box = document.getElementById('driveFilesList');
+      if (!box) return;
+      if (!driveFiles.length) {
+        box.innerHTML = `<div class="py-6 text-center text-xs text-slate-400">Belum ada file dokumen yang diupload. Klik <strong>Upload File</strong> untuk menambahkan PDF/dokumen lain.</div>`;
+        return;
+      }
+      box.innerHTML = driveFiles.map(f => {
+        const ext = (f.name.split('.').pop() || 'FILE').toUpperCase().slice(0, 4);
+        const kb = f.size < 1024 * 1024 ? `${(f.size / 1024).toFixed(1)} KB` : `${(f.size / (1024 * 1024)).toFixed(2)} MB`;
+        const isPdf = ext === 'PDF';
+        return `
+          <div class="py-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl ${isPdf ? 'bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400' : 'bg-sky-50 dark:bg-sky-500/10 text-sky-600 dark:text-sky-400'} flex items-center justify-center text-[10px] font-extrabold shrink-0">${esc(ext)}</div>
+              <div class="min-w-0">
+                <p class="text-sm font-medium text-slate-900 dark:text-white truncate">${esc(f.name)}</p>
+                <p class="tabular text-xs text-slate-500 dark:text-slate-400">${kb}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="downloadDriveFile('${f.id}')" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 transition">Unduh</button>
+              <button onclick="deleteDriveFile('${f.id}')" class="text-xs font-medium text-slate-400 hover:text-rose-600 px-2 py-1">Hapus</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function loadVideos() {
+      if (!db) return;
+      const req = db.transaction(['videos'], 'readonly').objectStore('videos').getAll();
+      req.onsuccess = () => {
+        videos = (req.result || []).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        videos.forEach(v => { if (v.folder) ensureFolderExists(v.folder); });
+        renderVideos();
+        renderOverview();
+        const sideVid = document.getElementById('sidebarVideoCount');
+        if (sideVid) sideVid.textContent = videos.length;
+      };
+    }
+
+    function saveVideoFile(file) {
+      if (!file || !db) return;
+      const targetFolder = currentVideoFolder === 'Semua' ? currentDate : currentVideoFolder;
+      ensureFolderExists(targetFolder);
+      const rec = {
+        id: 'vid_' + Date.now(),
+        name: file.name,
+        size: file.size,
+        folder: targetFolder,
+        status: 'Siap Upload',
+        blob: file,
+        createdAt: Date.now(),
+      };
+      db.transaction(['videos'], 'readwrite').objectStore('videos').put(rec).onsuccess = () => {
+        loadVideos();
+        toast(`Video tersimpan di folder "${targetFolder}"!`);
+      };
+    }
+
+    function deleteVideo(id) {
+      if (!db) return;
+      db.transaction(['videos'], 'readwrite').objectStore('videos').delete(id).onsuccess = () => {
+        loadVideos();
+        toast('Video dihapus', 'info');
+      };
+    }
+
+    function downloadVideo(id) {
+      const v = videos.find(x => x.id === id);
+      if (!v || !v.blob) return toast('File video tidak ditemukan', 'error');
+      const url = URL.createObjectURL(v.blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = v.name || `video_${Date.now()}.webm`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast(`Mengunduh "${v.name}"...`);
+    }
+
+    function openVideoPreview(id) {
+      const v = videos.find(x => x.id === id);
+      if (!v) return;
+      const url = URL.createObjectURL(v.blob);
+      activeBlobUrls.push(url);
+      document.getElementById('videoModalTitle').textContent = `${v.name}${v.folder ? ' · ' + v.folder : ''}`;
+      const dlBtn = document.getElementById('videoModalDownloadBtn');
+      if (dlBtn) dlBtn.onclick = () => downloadVideo(v.id);
+      const player = document.getElementById('videoModalPlayer');
+      player.src = url;
+      openModal('videoModal');
+    }
+
+    function closeVideoModal() {
+      const player = document.getElementById('videoModalPlayer');
+      player.pause();
+      player.src = '';
+      closeModal('videoModal');
+    }
+
+    function renderVideos() {
+      // 1. Breadcrumb Navigation
+      const bcBox = document.getElementById('videoBreadcrumb');
+      if (bcBox) {
+        let html = `<button type="button" onclick="setVideoFolder('Semua')" class="hover:text-sky-600 dark:hover:text-sky-400 transition ${currentVideoFolder === 'Semua' ? 'font-bold text-slate-900 dark:text-white' : ''}">Root</button>`;
+        if (currentVideoFolder !== 'Semua') {
+          const parts = currentVideoFolder.split('/');
+          let acc = '';
+          parts.forEach((p, idx) => {
+            acc = acc ? `${acc}/${p}` : p;
+            const isLast = idx === parts.length - 1;
+            html += `<span class="opacity-50">/</span>`;
+            html += `<button type="button" onclick="setVideoFolder('${esc(acc)}')" class="hover:text-sky-600 dark:hover:text-sky-400 transition ${isLast ? 'font-bold text-slate-900 dark:text-white' : ''}">${esc(p)}</button>`;
+          });
+        }
+        bcBox.innerHTML = html;
+      }
+
+      // 2. Visual Child Folders Grid (Date-based clean cards)
+      const sfBox = document.getElementById('videoSubfoldersGrid');
+      if (sfBox) {
+        const prefix = currentVideoFolder === 'Semua' ? '' : `${currentVideoFolder}/`;
+        const childMap = new Map();
+
+        videoFolders.forEach(f => {
+          if (currentVideoFolder === 'Semua') {
+            const top = f.split('/')[0];
+            if (top) childMap.set(top, top);
+          } else if (f.startsWith(prefix)) {
+            const rest = f.slice(prefix.length);
+            const childName = rest.split('/')[0];
+            if (childName) childMap.set(childName, `${prefix}${childName}`);
+          }
+        });
+
+        // Sort folders newest date first
+        const children = [...childMap.entries()].sort((a, b) => b[0].localeCompare(a[0]));
+        if (!children.length) {
+          sfBox.innerHTML = `<div class="col-span-full text-[11px] text-slate-400 py-1">Tidak ada sub-folder di sini. Tambahkan lewat kolom <strong>+ Add Folder</strong> di atas.</div>`;
+        } else {
+          sfBox.innerHTML = children.map(([label, fullPath]) => {
+            const cnt = videos.filter(v => (v.folder || '') === fullPath || (v.folder || '').startsWith(fullPath + '/')).length;
+            const isDate = /^\d{4}-\d{2}-\d{2}$/.test(label);
+            let badgeTop = 'DIR';
+            let badgeMain = label.slice(0, 2).toUpperCase();
+            let displayTitle = label;
+            if (isDate) {
+              const dt = new Date(label + 'T00:00:00');
+              badgeTop = dt.toLocaleDateString('id-ID', { month: 'short' }).toUpperCase();
+              badgeMain = String(dt.getDate()).padStart(2, '0');
+              displayTitle = dt.toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+            }
+            return `
+              <button type="button" onclick="setVideoFolder('${esc(fullPath)}')" class="group flex items-center gap-3 p-3 rounded-xl border border-hairline-light dark:border-hairline-dark bg-white dark:bg-slate-900/60 hover:border-sky-400 dark:hover:border-sky-500/50 hover:shadow-sm text-left transition-all">
+                <div class="w-11 h-11 rounded-xl ${isDate ? 'bg-navy/10 dark:bg-sky-500/15 text-navy dark:text-sky-300' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'} flex flex-col items-center justify-center shrink-0">
+                  <span class="text-[9px] font-bold tracking-wider leading-none">${esc(badgeTop)}</span>
+                  <span class="tabular text-sm font-extrabold leading-tight mt-0.5">${esc(badgeMain)}</span>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="text-xs font-semibold text-slate-900 dark:text-white truncate">${esc(displayTitle)}</div>
+                  <div class="tabular text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${cnt} video</div>
+                </div>
+                <svg class="w-4 h-4 text-slate-300 group-hover:text-sky-500 group-hover:translate-x-0.5 transition shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+              </button>`;
+          }).join('');
+        }
+      }
+
+      // 3. Videos Grid in Current Folder
+      const grid = document.getElementById('videoGrid');
+      const targetLbl = document.getElementById('videoDropTargetLabel');
+      if (targetLbl) {
+        targetLbl.textContent = currentVideoFolder === 'Semua'
+          ? `Otomatis masuk ke folder tanggal hari ini (${currentDate}).`
+          : `Otomatis masuk ke folder "${currentVideoFolder}".`;
+      }
+      if (!grid) return;
+      const list = currentVideoFolder === 'Semua'
+        ? videos
+        : videos.filter(v => (v.folder || '') === currentVideoFolder);
+
+      if (!list.length) {
+        grid.innerHTML = `<div class="col-span-full py-10 text-center text-xs text-slate-400">Belum ada video di folder ini. Upload atau rekam video baru.</div>`;
+        return;
+      }
+
+      const folderOptions = [...new Set([currentDate, ...videoFolders])].sort((a, b) => b.localeCompare(a));
+      grid.innerHTML = list.map(v => {
+        const mb = (v.size / (1024 * 1024)).toFixed(2);
+        return `
+          <div class="bg-surface-light dark:bg-surface-dark border border-hairline-light dark:border-hairline-dark rounded-2xl p-4 card-soft flex flex-col justify-between gap-3">
+            <div class="space-y-1.5 min-w-0">
+              <div class="flex items-start justify-between gap-2">
+                <p class="text-sm font-semibold text-slate-900 dark:text-white truncate">${esc(v.name)}</p>
+                <span class="tabular text-[11px] text-slate-400 shrink-0">${mb} MB</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <select onchange="moveVideoToFolder('${v.id}', this.value)" class="text-[11px] rounded-lg border border-hairline-light dark:border-hairline-dark bg-slate-50 dark:bg-slate-900 px-2 py-1">
+                  ${folderOptions.map(f => `<option value="${esc(f)}" ${f === (v.folder || currentDate) ? 'selected' : ''}>${esc(f)}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 pt-2 border-t border-hairline-light dark:border-hairline-dark">
+              <button onclick="openVideoPreview('${v.id}')" class="flex-1 text-xs font-semibold py-1.5 rounded-lg bg-navy/10 dark:bg-sky-500/15 text-navy dark:text-sky-300 hover:bg-navy/20 transition">Putar</button>
+              <button onclick="downloadVideo('${v.id}')" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 transition">Unduh</button>
+              <button onclick="deleteVideo('${v.id}')" class="text-xs font-medium text-slate-400 hover:text-rose-600 px-2 py-1.5">Hapus</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function formatSecMMSS(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function onCustomDateTimeChange() {
+      const val = document.getElementById('recCustomDateTime')?.value;
+      if (!val) {
+        recCustomTimeOffsetMs = null;
+      } else {
+        const picked = new Date(val);
+        recCustomTimeOffsetMs = isNaN(picked) ? null : (picked.getTime() - Date.now());
+      }
+      updateLiveOverlayText();
+    }
+
+    function getActiveOverlayDateTimeStr() {
+      const nowMs = Date.now() + (recCustomTimeOffsetMs ?? 0);
+      const d = new Date(nowMs);
+      if (isNaN(d)) return '';
+      return d.toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ' · ' +
+             d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+
+    function getActiveOverlayLocationStr() {
+      return (document.getElementById('recLocationInput')?.value || '').trim();
+    }
+
+    function updateLiveOverlayText() {
+      const el = document.getElementById('recOverlayDateTime');
+      if (el) el.textContent = getActiveOverlayDateTimeStr();
+      const locEl = document.getElementById('recOverlayLocation');
+      if (locEl) {
+        const loc = getActiveOverlayLocationStr();
+        locEl.textContent = loc ? `📍 ${loc}` : '';
+        locEl.classList.toggle('hidden', !loc);
+      }
+    }
+
+    function fetchAutoLocation() {
+      if (!navigator.geolocation) {
+        return toast('Browser tidak mendukung GPS/Geolocation', 'error');
+      }
+      toast('Mendeteksi lokasi...', 'info');
+      navigator.geolocation.getCurrentPosition(
+        async pos => {
+          const { latitude, longitude } = pos.coords;
+          const fallback = `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`;
+          const inp = document.getElementById('recLocationInput');
+          if (inp) inp.value = fallback;
+          updateLiveOverlayText();
+          try {
+            const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latitude}&lon=${longitude}`);
+            if (res.ok) {
+              const data = await res.json();
+              const addr = data.address || {};
+              const shortLoc = [addr.suburb || addr.village || addr.neighbourhood, addr.city || addr.town || addr.county, addr.state]
+                .filter(Boolean).slice(0, 2).join(', ');
+              if (shortLoc && inp) {
+                inp.value = shortLoc;
+                updateLiveOverlayText();
+                toast(`Lokasi: ${shortLoc}`);
+                return;
+              }
+            }
+          } catch {
+            // Gunakan fallback koordinat jika offline
+          }
+          toast('Koordinat GPS ditambahkan');
+        },
+        () => toast('Izin lokasi ditolak atau GPS tidak aktif', 'error'),
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    }
+
+    function updateRecSpeedLabel() {
+      const sel = document.getElementById('recSpeedSelect');
+      const badge = document.getElementById('recOverlaySpeed');
+      if (sel && badge) badge.textContent = sel.options[sel.selectedIndex].text;
+    }
+
+    function toggleRecOverlay() {
+      const show = document.getElementById('recShowOverlay')?.checked;
+      const ov = document.getElementById('recClockOverlay');
+      if (ov) ov.classList.toggle('hidden', !show);
+    }
+
+    function resetCustomDateTime() {
+      recCustomTimeOffsetMs = null;
+      const input = document.getElementById('recCustomDateTime');
+      if (input) input.value = '';
+      updateLiveOverlayText();
+    }
+
+    setInterval(updateLiveOverlayText, 1000);
+
+    async function initRecorderCamera() {
+      try {
+        if (recStream) {
+          document.getElementById('recPreview').classList.remove('hidden');
+          document.getElementById('recPlayback').classList.add('hidden');
+          document.getElementById('recPlaceholder').classList.add('hidden');
+          return;
+        }
+        recStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+        const prev = document.getElementById('recPreview');
+        prev.srcObject = recStream;
+        prev.classList.remove('hidden');
+        document.getElementById('recPlayback').classList.add('hidden');
+        document.getElementById('recPlaceholder').classList.add('hidden');
+        toast('Kamera & mikrofon siap');
+      } catch (e) {
+        toast('Izin kamera/mikrofon ditolak atau tidak tersedia', 'error');
+      }
+    }
+
+    async function startRecording() {
+      if (!recStream) await initRecorderCamera();
+      if (!recStream) return;
+      recChunks = [];
+      recBlob = null;
+      recSeconds = 0;
+      document.getElementById('recTimer').textContent = '00:00';
+      document.getElementById('recPlayback').classList.add('hidden');
+      document.getElementById('recPreview').classList.remove('hidden');
+      document.getElementById('btnSaveRec').disabled = true;
+
+      const folderInp = document.getElementById('recFolder');
+      if (folderInp && !folderInp.value.trim()) folderInp.value = currentDate;
+
+      try {
+        const videoEl = document.getElementById('recPreview');
+        const canvas = document.getElementById('recTimelapseCanvas');
+        const ctx = canvas.getContext('2d');
+        const speed = Number(document.getElementById('recSpeedSelect')?.value || 1);
+
+        canvas.width = videoEl.videoWidth || 1280;
+        canvas.height = videoEl.videoHeight || 720;
+
+        const drawFrame = () => {
+          ctx.drawImage(videoEl, 0, 0, canvas.width, canvas.height);
+
+          // Burn-in Timestamp Overlay directly into video frame if enabled (date, time & optional location)
+          if (document.getElementById('recShowOverlay')?.checked) {
+            const dtText = getActiveOverlayDateTimeStr();
+            const locText = getActiveOverlayLocationStr();
+            const padX = Math.round(canvas.width * 0.025);
+            const padY = Math.round(canvas.height * 0.04);
+            const fontSize = Math.max(15, Math.round(canvas.height * 0.03));
+            const locFontSize = Math.max(13, Math.round(fontSize * 0.82));
+
+            ctx.font = `600 ${fontSize}px Inter, system-ui, sans-serif`;
+            const w1 = ctx.measureText(dtText).width;
+            let w2 = 0;
+            if (locText) {
+              ctx.font = `500 ${locFontSize}px Inter, system-ui, sans-serif`;
+              w2 = ctx.measureText(locText).width;
+            }
+            const boxW = Math.max(w1, w2) + 24;
+            const boxH = locText ? (fontSize + locFontSize + 24) : (fontSize + 18);
+            const bx = padX;
+            const by = canvas.height - padY - boxH;
+
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.52)';
+            ctx.beginPath();
+            if (ctx.roundRect) ctx.roundRect(bx, by, boxW, boxH, 8);
+            else ctx.rect(bx, by, boxW, boxH);
+            ctx.fill();
+
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = `600 ${fontSize}px Inter, system-ui, sans-serif`;
+            ctx.fillText(dtText, bx + 12, by + fontSize + 4);
+            if (locText) {
+              ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+              ctx.font = `500 ${locFontSize}px Inter, system-ui, sans-serif`;
+              ctx.fillText(locText, bx + 12, by + fontSize + locFontSize + 12);
+            }
+          }
+
+          recDrawRaf = requestAnimationFrame(drawFrame);
+        };
+        drawFrame();
+
+        // Capture canvas stream + microphone audio
+        const canvasStream = canvas.captureStream(30);
+        const audioTracks = recStream.getAudioTracks();
+        if (audioTracks.length) canvasStream.addTrack(audioTracks[0]);
+
+        mediaRecorder = new MediaRecorder(canvasStream);
+        mediaRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) recChunks.push(e.data); };
+        mediaRecorder.onstop = () => {
+          if (recDrawRaf) { cancelAnimationFrame(recDrawRaf); recDrawRaf = null; }
+          recBlob = new Blob(recChunks, { type: 'video/webm' });
+          const pb = document.getElementById('recPlayback');
+          pb.src = URL.createObjectURL(recBlob);
+          pb.playbackRate = speed;
+          pb.classList.remove('hidden');
+          document.getElementById('recPreview').classList.add('hidden');
+          document.getElementById('btnSaveRec').disabled = false;
+          document.getElementById('recOverlayStatus').textContent = 'PREVIEW';
+          document.getElementById('recOverlayDot').className = 'w-2 h-2 rounded-full bg-emerald-400';
+          toast(`Rekaman selesai (${speed}x)! Timestamp sudah tertanam di video.`);
+        };
+        mediaRecorder.start();
+        document.getElementById('btnStartRec').disabled = true;
+        document.getElementById('btnStopRec').disabled = false;
+        document.getElementById('recDot').className = 'w-2 h-2 rounded-full bg-rose-500 animate-pulse';
+        document.getElementById('recOverlayDot').className = 'w-2 h-2 rounded-full bg-rose-500 animate-pulse';
+        document.getElementById('recOverlayStatus').textContent = speed > 1 ? `REC · ${speed}x` : 'REC';
+        recTimerId = setInterval(() => {
+          recSeconds++;
+          document.getElementById('recTimer').textContent = formatSecMMSS(recSeconds);
+        }, 1000);
+        toast(speed > 1 ? `Merekam Timelapse ${speed}x + timestamp...` : 'Merekam + timestamp...');
+      } catch (e) {
+        if (recDrawRaf) { cancelAnimationFrame(recDrawRaf); recDrawRaf = null; }
+        toast('Gagal memulai MediaRecorder', 'error');
+      }
+    }
+
+    function stopRecording() {
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+      if (recDrawRaf) { cancelAnimationFrame(recDrawRaf); recDrawRaf = null; }
+      clearInterval(recTimerId);
+      recTimerId = null;
+      document.getElementById('btnStartRec').disabled = false;
+      document.getElementById('btnStopRec').disabled = true;
+      document.getElementById('recDot').className = 'w-2 h-2 rounded-full bg-slate-400';
+    }
+
+    function addLiveTimestamp() {
+      recTimestamps.push({
+        id: 'ts_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        time: formatSecMMSS(recSeconds),
+        datetime: getActiveOverlayDateTimeStr(),
+        label: `Momen ${recTimestamps.length + 1}`,
+      });
+      renderTimestamps();
+      toast(`Timestamp ${formatSecMMSS(recSeconds)} ditambahkan`, 'info');
+    }
+
+    function addManualTimestamp() {
+      const time = (document.getElementById('manualTsTime').value || '00:00').trim();
+      const datetime = (document.getElementById('manualTsDateTime').value || getActiveOverlayDateTimeStr()).trim();
+      const label = (document.getElementById('manualTsLabel').value || `Momen ${recTimestamps.length + 1}`).trim();
+      recTimestamps.push({ id: 'ts_' + Date.now(), time, datetime, label });
+      document.getElementById('manualTsLabel').value = '';
+      renderTimestamps();
+    }
+
+    function updateTimestampField(id, field, value) {
+      const ts = recTimestamps.find(x => x.id === id);
+      if (ts) ts[field] = value;
+    }
+
+    function deleteTimestamp(id) {
+      recTimestamps = recTimestamps.filter(x => x.id !== id);
+      renderTimestamps();
+    }
+
+    function renderTimestamps() {
+      const box = document.getElementById('recTimestampList');
+      if (!box) return;
+      if (recTimestamps.length === 0) {
+        box.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">Belum ada timestamp. Tekan <strong>+ Tambah Timestamp</strong> saat merekam.</div>`;
+        return;
+      }
+      box.innerHTML = recTimestamps.map(ts => `
+        <div class="px-4 py-2.5 space-y-1.5">
+          <div class="flex items-center gap-2">
+            <input type="text" value="${esc(ts.time)}" onchange="updateTimestampField('${ts.id}', 'time', this.value)" class="w-16 tabular text-xs font-semibold rounded-lg border border-hairline-light dark:border-hairline-dark bg-slate-50 dark:bg-slate-900 px-2 py-1 text-center" title="Waktu video (mm:ss)" />
+            <input type="text" value="${esc(ts.datetime || '')}" onchange="updateTimestampField('${ts.id}', 'datetime', this.value)" placeholder="Tanggal & jam" class="flex-1 tabular text-[11px] rounded-lg border border-hairline-light dark:border-hairline-dark bg-slate-50 dark:bg-slate-900 px-2 py-1" title="Edit tanggal & jam" />
+            <button type="button" onclick="deleteTimestamp('${ts.id}')" class="text-slate-400 hover:text-rose-600 p-1" title="Hapus">&times;</button>
+          </div>
+          <input type="text" value="${esc(ts.label)}" onchange="updateTimestampField('${ts.id}', 'label', this.value)" class="w-full text-xs rounded-lg border border-hairline-light dark:border-hairline-dark bg-slate-50 dark:bg-slate-900 px-2.5 py-1" placeholder="Label momen..." />
+        </div>
+      `).join('');
+    }
+
+    function copyTimestampsText() {
+      if (!recTimestamps.length) return toast('Belum ada timestamp', 'info');
+      const text = recTimestamps.map(t => `${t.time}${t.datetime ? ' [' + t.datetime + ']' : ''} - ${t.label}`).join('\n');
+      copyToClipboard(text, 'Daftar timestamp disalin!');
+    }
+
+    function saveRecordingToVault() {
+      if (!recBlob) return toast('Belum ada rekaman video', 'error');
+      if (!db) return toast('IndexedDB tidak tersedia', 'error');
+      const title = (document.getElementById('recTitle').value || `Rekaman_${currentDate}`).trim();
+      const folder = (document.getElementById('recFolder')?.value || currentDate).trim() || currentDate;
+      const driveUrl = (document.getElementById('recDriveUrl').value || '').trim();
+      const saveBank = document.getElementById('recSaveToBank').checked;
+      const tsSummary = recTimestamps.map(t => `${t.time} ${t.label}`).join(' | ');
+
+      ensureFolderExists(folder);
+
+      const rec = {
+        id: 'vid_' + Date.now(),
+        name: `${title}.webm`,
+        folder,
+        size: recBlob.size,
+        status: 'Siap Upload',
+        driveUrl,
+        timestamps: [...recTimestamps],
+        blob: recBlob,
+        createdAt: Date.now(),
+      };
+      db.transaction(['videos'], 'readwrite').objectStore('videos').put(rec).onsuccess = () => {
+        if (saveBank) {
+          links.unshift({
+            id: 'l_' + Date.now(),
+            title: `${title} [${folder}]`,
+            category: 'YouTube/Vlog',
+            url: driveUrl || 'https://drive.google.com',
+            notes: tsSummary ? `Timestamps: ${tsSummary}` : 'Dari Recorder Hafizh Holiday Tracker',
+          });
+          saveLinks();
+        }
+        currentVideoFolder = folder;
+        loadVideos();
+        renderAll();
+        toast(saveBank ? `Video masuk folder "${folder}" & Bank Link!` : `Video masuk folder "${folder}"!`);
+      };
+    }
+
+    // =========================================================================
+    // TEMPLATES
+    // =========================================================================
+    function hydrateTemplate(body) {
+      return body
+        .replaceAll('{nama}', document.getElementById('varNama').value || '')
+        .replaceAll('{nit}', document.getElementById('varNit').value || '')
+        .replaceAll('{kelas}', document.getElementById('varKelas').value || '')
+        .replaceAll('{judul_tugas}', document.getElementById('varJudul').value || '')
+        .replaceAll('{link}', document.getElementById('varLink').value || '');
+    }
+
+    function renderTemplates() {
+      document.getElementById('templatesGrid').innerHTML = templates.map(t => {
+        const text = hydrateTemplate(t.body);
+        return `
+          <div class="bg-surface-light dark:bg-surface-dark border border-hairline-light dark:border-hairline-dark rounded-2xl p-5 flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex items-start justify-between gap-2 mb-3">
+                <h4 class="text-sm font-semibold text-slate-900 dark:text-white">${esc(t.title)}</h4>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button onclick="openEditTemplate('${t.id}')" class="text-xs text-slate-400 hover:text-sky-600 px-1.5 py-0.5 rounded">Edit</button>
+                  <button onclick="deleteTemplate('${t.id}')" class="text-xs text-slate-400 hover:text-rose-600 px-1.5 py-0.5 rounded">Hapus</button>
+                </div>
+              </div>
+              <pre class="whitespace-pre-wrap font-sans text-xs leading-relaxed text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-900/70 border border-hairline-light dark:border-hairline-dark rounded-xl p-3.5">${esc(text)}</pre>
+            </div>
+            <button onclick="copyTemplate('${t.id}')" class="w-full text-xs font-semibold py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-navy hover:text-white dark:hover:bg-sky-600 transition">Salin Pesan</button>
+          </div>`;
+      }).join('');
+    }
+
+    function copyTemplate(id) {
+      const t = templates.find(x => x.id === id);
+      if (t) copyToClipboard(hydrateTemplate(t.body), 'Pesan template disalin!');
+    }
+
+    function deleteTemplate(id) {
+      templates = templates.filter(x => x.id !== id);
+      saveTemplates();
+      renderTemplates();
+      toast('Template dihapus', 'info');
+    }
+
+    // =========================================================================
+    // MODALS
+    // =========================================================================
+    function openModal(id) {
+      const m = document.getElementById(id);
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+
+    function openTaskModal(presetDate, presetTime) {
+      document.getElementById('taskForm').reset();
+      document.getElementById('taskEditId').value = '';
+      document.getElementById('taskModalTitle').textContent = 'Tambah Tugas / Olahraga';
+      document.getElementById('taskDate').value = presetDate || currentDate;
+      document.getElementById('taskStartTime').value = presetTime || '08:00';
+      document.getElementById('taskStartTime').disabled = false;
+      document.getElementById('taskDuration').value = 30;
+      openModal('taskModal');
+      setTimeout(() => document.getElementById('taskTitle').focus(), 50);
+    }
+
+    function openEditTask(id) {
+      const t = tasks.find(x => x.id === id);
+      if (!t) return;
+      document.getElementById('taskEditId').value = t.id;
+      document.getElementById('taskModalTitle').textContent = 'Edit Tugas / Olahraga';
+      document.getElementById('taskTitle').value = t.title;
+      document.getElementById('taskDate').value = t.date;
+      document.getElementById('taskCategory').value = t.category;
+      document.getElementById('taskFlexible').checked = !!t.flexible;
+      document.getElementById('taskStartTime').disabled = !!t.flexible;
+      document.getElementById('taskStartTime').value = t.startTime || '08:00';
+      document.getElementById('taskDuration').value = t.duration || 30;
+      document.getElementById('taskNotes').value = t.notes || '';
+      openModal('taskModal');
+    }
+
+    function openLinkModal() {
+      document.getElementById('linkForm').reset();
+      document.getElementById('linkEditId').value = '';
+      document.getElementById('linkModalTitle').textContent = 'Simpan Link Baru';
+      openModal('linkModal');
+    }
+
+    function openEditLink(id) {
+      const l = links.find(x => x.id === id);
+      if (!l) return;
+      document.getElementById('linkEditId').value = l.id;
+      document.getElementById('linkModalTitle').textContent = 'Edit Link';
+      document.getElementById('linkTitle').value = l.title;
+      document.getElementById('linkCategory').value = l.category;
+      document.getElementById('linkUrl').value = l.url;
+      document.getElementById('linkNotes').value = l.notes || '';
+      openModal('linkModal');
+    }
+
+    function openTemplateModal() {
+      document.getElementById('templateForm').reset();
+      document.getElementById('tplEditId').value = '';
+      document.getElementById('tplModalTitle').textContent = 'Template Baru';
+      openModal('templateModal');
+    }
+
+    function openEditTemplate(id) {
+      const t = templates.find(x => x.id === id);
+      if (!t) return;
+      document.getElementById('tplEditId').value = t.id;
+      document.getElementById('tplModalTitle').textContent = 'Edit Template';
+      document.getElementById('tplTitle').value = t.title;
+      document.getElementById('tplBody').value = t.body;
+      openModal('templateModal');
+    }
+
+    // =========================================================================
+    // INIT
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      applyTheme(localStorage.getItem(KEYS.theme) || 'light');
+      loadData();
+      const recFolderInp = document.getElementById('recFolder');
+      if (recFolderInp) recFolderInp.value = currentDate;
+      switchTab('overview');
+      renderTimestamps();
+      initDB();
+      pullFromFirebase(false);
+
+      document.getElementById('todoDateInput').addEventListener('change', e => {
+        if (e.target.value) { currentDate = e.target.value; renderAll(); }
+      });
+
+      // Task Form Submit
+      document.getElementById('taskForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const editId = document.getElementById('taskEditId').value;
+        const flex = document.getElementById('taskFlexible').checked;
+        const payload = {
+          id: editId || 't_' + Date.now(),
+          title: document.getElementById('taskTitle').value.trim(),
+          date: document.getElementById('taskDate').value,
+          category: document.getElementById('taskCategory').value,
+          flexible: flex,
+          startTime: flex ? '' : document.getElementById('taskStartTime').value,
+          duration: Number(document.getElementById('taskDuration').value) || 30,
+          notes: document.getElementById('taskNotes').value.trim(),
+          done: editId ? (tasks.find(x => x.id === editId)?.done || false) : false,
+        };
+        if (editId) {
+          const i = tasks.findIndex(x => x.id === editId);
+          if (i > -1) tasks[i] = payload;
+          toast('Agenda diperbarui');
+        } else {
+          tasks.push(payload);
+          toast('Agenda ditambahkan');
+        }
+        currentDate = payload.date;
+        saveTasks();
+        closeModal('taskModal');
+        renderAll();
+      });
+
+      // Link Form Submit
+      document.getElementById('linkForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const editId = document.getElementById('linkEditId').value;
+        const payload = {
+          id: editId || 'l_' + Date.now(),
+          title: document.getElementById('linkTitle').value.trim(),
+          category: document.getElementById('linkCategory').value,
+          url: document.getElementById('linkUrl').value.trim(),
+          notes: document.getElementById('linkNotes').value.trim(),
+        };
+        if (editId) {
+          const i = links.findIndex(x => x.id === editId);
+          if (i > -1) links[i] = payload;
+          toast('Link diperbarui');
+        } else {
+          links.unshift(payload);
+          toast('Link disimpan ke Bank Drive');
+        }
+        saveLinks();
+        closeModal('linkModal');
+        renderAll();
+      });
+
+      // Template Form Submit
+      document.getElementById('templateForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const editId = document.getElementById('tplEditId').value;
+        const payload = {
+          id: editId || 'tpl_' + Date.now(),
+          title: document.getElementById('tplTitle').value.trim(),
+          body: document.getElementById('tplBody').value,
+        };
+        if (editId) {
+          const i = templates.findIndex(x => x.id === editId);
+          if (i > -1) templates[i] = payload;
+          toast('Template diperbarui');
+        } else {
+          templates.push(payload);
+          toast('Template baru ditambahkan');
+        }
+        saveTemplates();
+        closeModal('templateModal');
+        renderTemplates();
+      });
+
+      // Video Dropzone
+      const dz = document.getElementById('videoDropzone');
+      const fi = document.getElementById('videoFileInput');
+      dz.addEventListener('click', () => fi.click());
+      fi.addEventListener('change', e => { saveVideoFile(e.target.files[0]); fi.value = ''; });
+      ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('dropzone-active'); }));
+      ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('dropzone-active'); }));
+      dz.addEventListener('drop', e => saveVideoFile(e.dataTransfer.files[0]));
+    });
+  </script>
+</body>
+</html>
