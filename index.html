@@ -2225,12 +2225,12 @@
           const inp = document.getElementById('recLocationInput');
           let label = `${lat}, ${lon}`;
           try {
-            const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&zoom=14`);
+            const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&zoom=16&addressdetails=1&accept-language=id`);
             if (res.ok) {
               const data = await res.json();
               const addr = data.address || {};
-              const area = addr.suburb || addr.village || addr.city_district || addr.town || addr.city;
-              const city = addr.city || addr.regency || addr.state;
+              const area = addr.village || addr.neighbourhood || addr.suburb || addr.city_district || addr.town;
+              const city = addr.city || addr.regency || addr.county || addr.state;
               if (area && city && area !== city) label = `${area}, ${city}`;
               else if (area || city) label = area || city;
             }
@@ -2244,7 +2244,7 @@
         () => {
           if (!silent) toast('Izin lokasi ditolak atau GPS tidak aktif', 'error');
         },
-        { enableHighAccuracy: true, timeout: 10000 }
+        { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
       );
     }
 
@@ -2508,14 +2508,12 @@
         };
         mediaRecorder.onstop = () => {
           recBlob = new Blob(recChunks, { type: 'video/webm' });
-          const pb = document.getElementById('recPlayback');
-          pb.src = URL.createObjectURL(recBlob);
-          pb.classList.remove('hidden');
-          document.getElementById('recPreview').classList.add('hidden');
+          document.getElementById('recPlayback').classList.add('hidden');
+          document.getElementById('recPreview').classList.remove('hidden');
           document.getElementById('btnSaveRec').disabled = false;
           document.getElementById('recOverlayDot').className = 'w-2 h-2 rounded-full bg-slate-400';
           document.getElementById('recOverlayStatus').textContent = 'STANDBY';
-          // Auto-save rekaman langsung ke Gudang Video
+          // Langsung auto-save ke Gudang Video tanpa masuk layar preview
           saveRecordingToVault();
         };
         mediaRecorder.start(200);
