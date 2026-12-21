@@ -591,6 +591,9 @@
                   <button type="button" onclick="toggleRecAspectRatio()" title="Ubah Rasio 16:9 / 9:16" class="bg-black/50 hover:bg-black/75 backdrop-blur-sm px-2.5 py-1 rounded-full tabular transition">
                     <span id="recRatioLabel">16:9</span>
                   </button>
+                  <button type="button" onclick="switchCameraFacing()" title="Switch Kamera Depan / Belakang" class="w-7 h-7 rounded-full bg-black/50 hover:bg-black/75 backdrop-blur-sm flex items-center justify-center transition">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0-4.4-3.6-8-8-8-3.3 0-6.2 2-7.4 5"/><path d="M4 3v4h4"/><path d="M4 14c0 4.4 3.6 8 8 8 3.3 0 6.2-2 7.4-5"/><path d="M20 21v-4h-4"/></svg>
+                  </button>
                   <button type="button" onclick="toggleRecorderFullscreen()" title="Fullscreen Kamera" class="w-7 h-7 rounded-full bg-black/50 hover:bg-black/75 backdrop-blur-sm flex items-center justify-center transition">
                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
                   </button>
@@ -2314,8 +2317,8 @@
         recStream = await navigator.mediaDevices.getUserMedia({ video: videoConstraints, audio: true });
         const prev = document.getElementById('recPreview');
         prev.srcObject = recStream;
-        // Pastikan kamera depan TIDAK mirror (tampilan natural)
-        prev.style.transform = 'none';
+        // Balik horizontal khusus kamera depan agar hasil tidak mirror
+        prev.style.transform = recFacingMode === 'user' ? 'scaleX(-1)' : 'none';
         prev.classList.remove('hidden');
         document.getElementById('recPlayback').classList.add('hidden');
         document.getElementById('recPlaceholder').classList.add('hidden');
@@ -2359,7 +2362,15 @@
           const dh = vh * scale;
           const dx = (canvas.width - dw) / 2;
           const dy = (canvas.height - dh) / 2;
-          ctx.drawImage(videoEl, dx, dy, dw, dh);
+          if (recFacingMode === 'user') {
+            ctx.save();
+            ctx.translate(canvas.width, 0);
+            ctx.scale(-1, 1);
+            ctx.drawImage(videoEl, dx, dy, dw, dh);
+            ctx.restore();
+          } else {
+            ctx.drawImage(videoEl, dx, dy, dw, dh);
+          }
 
           if (document.getElementById('recShowOverlay')?.checked) {
             const dtText = getActiveOverlayDateTimeStr();
