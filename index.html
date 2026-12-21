@@ -2358,41 +2358,55 @@
       }
     }
 
-    async function switchCameraFacing() {
-      recFacingMode = recFacingMode === 'environment' ? 'user' : 'environment';
-      const lbl = document.getElementById('recFacingLabel');
-      if (lbl) lbl.textContent = recFacingMode === 'user' ? 'Depan' : 'Belakang';
-
-      // Jika sedang merekam, langsung ganti track video tanpa menghentikan MediaRecorder
-      if (mediaRecorder && mediaRecorder.state === 'recording') {
-        try {
-          const newStream = await navigator.mediaDevices.getUserMedia({
-            video: {
-              facingMode: { ideal: recFacingMode },
-              width: { ideal: recAspectMode === 'landscape' ? 1280 : 720 },
-              height: { ideal: recAspectMode === 'landscape' ? 720 : 1280 },
-            },
-            audio: false,
-          });
-          const newVideoTrack = newStream.getVideoTracks()[0];
-          const oldVideoTracks = recStream ? recStream.getVideoTracks() : [];
-          const audioTracks = recStream ? recStream.getAudioTracks() : [];
-
-          const prev = document.getElementById('recPreview');
-          recStream = new MediaStream([newVideoTrack, ...audioTracks]);
+    async function initRecorderCamera() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        toast('Browser tidak mendukung akses kamera', 'error');
+        return;
+      }
+      if (recStream) {
+        const prev = document.getElementById('recPreview');
+        if (prev) {
           prev.srcObject = recStream;
-          prev.style.transform = 'none';
+          prev.style.transform = recFacingMode === 'user' ? 'scaleX(-1)' : 'none';
+          prev.classList.remove('hidden');
           await prev.play().catch(() => {});
-
-          oldVideoTracks.forEach(t => t.stop());
-          toast(`Kamera ${recFacingMode === 'user' ? 'Depan' : 'Belakang'} aktif`);
-        } catch (e) {
-          toast('Gagal switch kamera saat merekam', 'error');
         }
+        document.getElementById('recPlaceholder')?.classList.add('hidden');
+        document.getElementById('recPlayback')?.classList.add('hidden');
         return;
       }
 
-      await restartCameraStream();
+      const w = recAspectMode === 'landscape' ? 1280 : 720;
+      const h = recAspectMode === 'landscape' ? 720 : 1280;
+
+      try {
+        try {
+          recStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { exact: recFacingMode }, width: { ideal: w }, height: { ideal: h } },
+            audio: true,
+          });
+        } catch {
+          recStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: recFacingMode }, width: { ideal: w }, height: { ideal: h } },
+            audio: true,
+          });
+        }
+
+        const prev = document.getElementById('recPreview');
+        if (prev) {
+          prev.srcObject = recStream;
+          prev.style.transform = recFacingMode === 'user' ? 'scaleX(-1)' : 'none'; // Mirror untuk kamera depan
+          prev.classList.remove('hidden');
+          await prev.play().catch(() => {});
+        }
+        document.getElementById('recPlaceholder')?.classList.add('hidden');
+        document.getElementById('recPlayback')?.classList.add('hidden');
+        const lbl = document.getElementById('recFacingLabel');
+        if (lbl) lbl.textContent = recFacingMode === 'user' ? 'Depan' : 'Belakang';
+        updateLiveOverlayText();
+      } catch (e) {
+        toast('Izin kamera/mikrofon ditolak atau tidak tersedia.', 'error');
+      }
     }
 
     async function restartCameraStream() {
@@ -2403,29 +2417,72 @@
       await initRecorderCamera();
     }
 
-    async function initRecorderCamera() {
-      try {
-        if (recStream) {
-          document.getElementById('recPreview').classList.remove('hidden');
-          document.getElementById('recPlayback').classList.add('hidden');
-          document.getElementById('recPlaceholder').classList.add('hidden');
-          return;
+    async function switchCameraFacing() {
+      const nextFacing = recFacingMode === 'environment' ? 'user' : 'environment';
+      const isRecording = mediaRecorder && mediaRecorder.state === 'recording';
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        toast('Browser tidak mendukung akses kamera', 'error');
+        return;
+      }
+
+      const w = recAspectMode === 'landscape' ? 1280 : 720;
+      const h = recAspectMode === 'landscape' ? 720 : 1280;
+
+      const getCamStream = async (facing) => {
+        try {
+          return await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { exact: facing }, width: { ideal: w }, height: { ideal: h } },
+            audio: !isRecording,
+          });
+        } catch {
+          return await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: facing }, width: { ideal: w }, height: { ideal: h } },
+            audio: !isRecording,
+          });
         }
-        const videoConstraints = {
-          facingMode: { ideal: recFacingMode },
-          width: { ideal: recAspectMode === 'landscape' ? 1280 : 720 },
-          height: { ideal: recAspectMode === 'landscape' ? 720 : 1280 },
-        };
-        recStream = await navigator.mediaDevices.getUserMedia({ video: videoConstraints, audio: true });
+      };
+
+      const audioTracks = recStream ? recStream.getAudioTracks() : [];
+      const oldVideoTracks = recStream ? recStream.getVideoTracks() : [];
+
+      try {
+        // Hentikan track video lama terlebih dahulu agar hardware kamera HP mau berpindah saat merekam
+        oldVideoTracks.forEach(t => t.stop());
+
+        const newStream = await getCamStream(nextFacing);
+        const newVideoTrack = newStream.getVideoTracks()[0];
+        const newAudioTracks = newStream.getAudioTracks();
+
+        recFacingMode = nextFacing;
+        const lbl = document.getElementById('recFacingLabel');
+        if (lbl) lbl.textContent = recFacingMode === 'user' ? 'Depan' : 'Belakang';
+
         const prev = document.getElementById('recPreview');
-        prev.srcObject = recStream;
-        prev.style.transform = 'none';
-        prev.classList.remove('hidden');
-        document.getElementById('recPlayback').classList.add('hidden');
-        document.getElementById('recPlaceholder').classList.add('hidden');
-        toast(`Kamera ${recFacingMode === 'user' ? 'Depan' : 'Belakang'} siap`);
+        recStream = isRecording
+          ? new MediaStream([newVideoTrack, ...audioTracks])
+          : new MediaStream([newVideoTrack, ...(newAudioTracks.length ? newAudioTracks : audioTracks)]);
+
+        if (prev) {
+          prev.srcObject = recStream;
+          prev.style.transform = recFacingMode === 'user' ? 'scaleX(-1)' : 'none'; // Mirror untuk kamera depan
+          await prev.play().catch(() => {});
+        }
+        toast(`Kamera ${recFacingMode === 'user' ? 'Depan' : 'Belakang'} aktif`);
       } catch (e) {
-        toast('Izin kamera/mikrofon ditolak atau tidak tersedia', 'error');
+        toast('Gagal switch kamera. Pastikan izin kamera aktif.', 'error');
+        // Coba pulihkan kamera sebelumnya jika gagal
+        try {
+          const restoreStream = await getCamStream(recFacingMode);
+          const restoreVideo = restoreStream.getVideoTracks()[0];
+          const prev = document.getElementById('recPreview');
+          recStream = new MediaStream([restoreVideo, ...audioTracks]);
+          if (prev) {
+            prev.srcObject = recStream;
+            prev.style.transform = recFacingMode === 'user' ? 'scaleX(-1)' : 'none';
+            await prev.play().catch(() => {});
+          }
+        } catch {}
       }
     }
 
@@ -2459,7 +2516,15 @@
             canvas.height = vh;
           }
 
-          ctx.drawImage(videoEl, 0, 0, canvas.width, canvas.height);
+          if (recFacingMode === 'user') {
+            ctx.save();
+            ctx.translate(canvas.width, 0);
+            ctx.scale(-1, 1);
+            ctx.drawImage(videoEl, 0, 0, canvas.width, canvas.height);
+            ctx.restore();
+          } else {
+            ctx.drawImage(videoEl, 0, 0, canvas.width, canvas.height);
+          }
 
           if (document.getElementById('recShowOverlay')?.checked) {
             const dtText = getActiveOverlayDateTimeStr();
