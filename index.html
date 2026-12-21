@@ -575,8 +575,8 @@
             </div>
 
             <div id="recViewfinderWrap" class="relative w-full mx-auto aspect-video bg-slate-950 rounded-2xl overflow-hidden flex items-center justify-center ring-1 ring-slate-200 dark:ring-slate-800 shadow-inner transition-all duration-300">
-              <video id="recPreview" autoplay muted playsinline class="w-full h-full object-contain hidden"></video>
-              <video id="recPlayback" controls class="w-full h-full object-contain hidden"></video>
+              <video id="recPreview" autoplay muted playsinline class="w-full h-full object-cover hidden"></video>
+              <video id="recPlayback" controls class="w-full h-full object-cover hidden"></video>
               <canvas id="recTimelapseCanvas" class="hidden"></canvas>
 
               <!-- Live Top Overlay: REC / Mode Badge & Controls -->
@@ -1028,6 +1028,7 @@
     let recCustomTimeOffsetMs = null;
     let recFacingMode = 'environment'; // 'environment' (belakang) | 'user' (depan)
     let recAspectMode = 'landscape';   // 'landscape' (16:9) | 'portrait' (9:16)
+    let recIsFullscreen = false;
 
     function esc(str) {
       return String(str ?? '')
@@ -2239,10 +2240,18 @@
     function toggleRecorderFullscreen() {
       const wrap = document.getElementById('recViewfinderWrap');
       if (!wrap) return;
-      if (!document.fullscreenElement) {
-        wrap.requestFullscreen?.().catch(() => toast('Browser menolak fullscreen kamera', 'error'));
+      // Gunakan CSS fullscreen in-app agar banner panduan "Exit Fullscreen" bawaan browser tidak muncul
+      recIsFullscreen = !recIsFullscreen;
+      if (recIsFullscreen) {
+        wrap.classList.add('fixed', 'inset-0', 'z-50', 'w-screen', 'h-screen', 'max-w-none', 'rounded-none', 'aspect-auto');
+        wrap.classList.remove('aspect-video', 'aspect-[9/16]', 'max-w-[340px]');
       } else {
-        document.exitFullscreen?.();
+        wrap.classList.remove('fixed', 'inset-0', 'z-50', 'w-screen', 'h-screen', 'max-w-none', 'rounded-none', 'aspect-auto');
+        if (recAspectMode === 'portrait') {
+          wrap.classList.add('aspect-[9/16]', 'max-w-[340px]');
+        } else {
+          wrap.classList.add('aspect-video', 'w-full');
+        }
       }
     }
 
@@ -2251,7 +2260,7 @@
       const wrap = document.getElementById('recViewfinderWrap');
       const lbl = document.getElementById('recRatioLabel');
       if (lbl) lbl.textContent = recAspectMode === 'landscape' ? '16:9' : '9:16';
-      if (wrap) {
+      if (wrap && !recIsFullscreen) {
         if (recAspectMode === 'portrait') {
           wrap.classList.remove('aspect-video', 'w-full');
           wrap.classList.add('aspect-[9/16]', 'max-w-[340px]');
@@ -2348,50 +2357,61 @@
         const ctx = canvas.getContext('2d');
         const speed = Number(document.getElementById('recSpeedSelect')?.value || 1);
 
-        canvas.width = recAspectMode === 'portrait' ? 720 : 1280;
-        canvas.height = recAspectMode === 'portrait' ? 1280 : 720;
-
         const drawFrame = () => {
-          ctx.fillStyle = '#000';
-          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          const vw = videoEl.videoWidth || (recAspectMode === 'portrait' ? 720 : 1280);
+          const vh = videoEl.videoHeight || (recAspectMode === 'portrait' ? 1280 : 720);
 
-          const vw = videoEl.videoWidth || canvas.width;
-          const vh = videoEl.videoHeight || canvas.height;
-          const scale = Math.min(canvas.width / vw, canvas.height / vh);
-          const dw = vw * scale;
-          const dh = vh * scale;
-          const dx = (canvas.width - dw) / 2;
-          const dy = (canvas.height - dh) / 2;
+          // Sesuaikan ukuran canvas dengan orientasi & rasio asli kamera agar TIDAK ADA pinggiran hitam
+          if (canvas.width !== vw || canvas.height !== vh) {
+            canvas.width = vw;
+            canvas.height = vh;
+          }
+
           if (recFacingMode === 'user') {
             ctx.save();
             ctx.translate(canvas.width, 0);
             ctx.scale(-1, 1);
-            ctx.drawImage(videoEl, dx, dy, dw, dh);
+            ctx.drawImage(videoEl, 0, 0, canvas.width, canvas.height);
             ctx.restore();
           } else {
-            ctx.drawImage(videoEl, dx, dy, dw, dh);
+            ctx.drawImage(videoEl, 0, 0, canvas.width, canvas.height);
           }
 
           if (document.getElementById('recShowOverlay')?.checked) {
             const dtText = getActiveOverlayDateTimeStr();
             const locText = getActiveOverlayLocationStr();
-            ctx.font = '600 22px Inter, sans-serif';
-            const textW = Math.max(
-              ctx.measureText(dtText).width,
-              locText ? ctx.measureText(`📍 ${locText}`).width : 0
-            );
-            const padX = 16;
-            const boxH = locText ? 62 : 38;
-            const bx = 24;
-            const by = canvas.height - boxH - 24;
-            ctx.fillStyle = 'rgba(0, 0, 0, 0.52)';
-            ctx.fillRect(bx, by, textW + padX * 2, boxH);
-            ctx.fillStyle = '#FFFFFF';
-            ctx.fillText(dtText, bx + padX, by + 26);
+            const baseUnit = Math.min(canvas.width, canvas.height);
+            const fontSize = Math.max(14, Math.round(baseUnit * 0.032));
+            const locFontSize = Math.max(12, Math.round(baseUnit * 0.026));
+            const padX = Math.round(fontSize * 0.7);
+            const padY = Math.round(fontSize * 0.55);
+            const margin = Math.round(baseUnit * 0.035);
+
+            ctx.font = `600 ${fontSize}px Inter, sans-serif`;
+            let maxW = ctx.measureText(dtText).width;
             if (locText) {
-              ctx.font = '500 18px Inter, sans-serif';
-              ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
-              ctx.fillText(`📍 ${locText}`, bx + padX, by + 50);
+              ctx.font = `500 ${locFontSize}px Inter, sans-serif`;
+              maxW = Math.max(maxW, ctx.measureText(`📍 ${locText}`).width);
+            }
+
+            const boxW = maxW + padX * 2;
+            const boxH = locText ? (fontSize + locFontSize + padY * 2 + 6) : (fontSize + padY * 2);
+            const bx = margin;
+            const by = canvas.height - boxH - margin;
+
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.50)';
+            ctx.beginPath();
+            ctx.roundRect ? ctx.roundRect(bx, by, boxW, boxH, Math.round(fontSize * 0.4)) : ctx.rect(bx, by, boxW, boxH);
+            ctx.fill();
+
+            ctx.font = `600 ${fontSize}px Inter, sans-serif`;
+            ctx.fillStyle = '#FFFFFF';
+            ctx.textBaseline = 'top';
+            ctx.fillText(dtText, bx + padX, by + padY);
+            if (locText) {
+              ctx.font = `500 ${locFontSize}px Inter, sans-serif`;
+              ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+              ctx.fillText(`📍 ${locText}`, bx + padX, by + padY + fontSize + 6);
             }
           }
 
