@@ -2432,6 +2432,7 @@
       const nextFacing = recFacingMode === 'environment' ? 'user' : 'environment';
       const w = recAspectMode === 'landscape' ? 1920 : 1080;
       const h = recAspectMode === 'landscape' ? 1080 : 1920;
+      const isCurrentlyRecording = !!(mediaRecorder && mediaRecorder.state === 'recording');
       const audioConstraint = {
         echoCancellation: true,
         noiseSuppression: true,
@@ -2444,12 +2445,12 @@
         try {
           return await navigator.mediaDevices.getUserMedia({
             video: { facingMode: { exact: facing }, width: { ideal: w }, height: { ideal: h }, frameRate: { ideal: 60, min: 30 } },
-            audio: isRecording ? false : audioConstraint,
+            audio: isCurrentlyRecording ? false : audioConstraint,
           });
         } catch {
           return await navigator.mediaDevices.getUserMedia({
             video: { facingMode: { ideal: facing }, width: { ideal: w }, height: { ideal: h }, frameRate: { ideal: 60, min: 30 } },
-            audio: isRecording ? false : audioConstraint,
+            audio: isCurrentlyRecording ? false : audioConstraint,
           });
         }
       };
@@ -2470,7 +2471,7 @@
         if (lbl) lbl.textContent = recFacingMode === 'user' ? 'Depan' : 'Belakang';
 
         const prev = document.getElementById('recPreview');
-        recStream = isRecording
+        recStream = isCurrentlyRecording
           ? new MediaStream([newVideoTrack, ...audioTracks])
           : new MediaStream([newVideoTrack, ...(newAudioTracks.length ? newAudioTracks : audioTracks)]);
 
